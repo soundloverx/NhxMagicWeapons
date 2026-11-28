@@ -110,6 +110,19 @@
       <HintPath>$(ValheimManaged)\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <!-- The Springbloom Parasol's Stored Light bar, a copy of the HUD's eitr bar (StoredLightBar.cs) -->
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ValheimManaged)\UnityEngine.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(ValheimManaged)\UnityEngine.UIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(ValheimManaged)\Unity.TextMeshPro.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Armor\ArmorCrackle.cs" />
@@ -169,10 +182,15 @@
     <Compile Include="Plugin.cs" />
     <Compile Include="PrefabItems.cs" />
     <Compile Include="PrefabItemFixes.cs" />
-    <Compile Include="ParasolPose.cs" />
+    <Compile Include="LightcallerCapeGlow.cs" />
+    <Compile Include="ParasolBurn.cs" />
     <Compile Include="ParasolChannel.cs" />
-    <Compile Include="ParasolPoseCommand.cs" />
-    <Compile Include="ParasolSpinCommand.cs" />
+    <Compile Include="ParasolFlash.cs" />
+    <Compile Include="ParasolLook.cs" />
+    <Compile Include="ParasolShield.cs" />
+    <Compile Include="ParasolSigils.cs" />
+    <Compile Include="SearingIndicator.cs" />
+    <Compile Include="StoredLightBar.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RecoloredTextures.cs" />
     <Compile Include="Staves\AttackEitr.cs" />
@@ -230,6 +248,14 @@
     <EmbeddedResource Include="Assets\firecaller_regalia">
       <LogicalName>firecaller_regalia</LogicalName>
     </EmbeddedResource>
+    <!-- The Lightcaller cape's cloth in white (Tools\recolor_cape.py, LightcallerCapeGlow.cs) -->
+    <EmbeddedResource Include="Assets\lightcaller_cape">
+      <LogicalName>lightcaller_cape</LogicalName>
+    </EmbeddedResource>
+    <!-- The Springbloom Parasol's flowers, petals and leaves in white and gold (Tools\recolor_parasol.py, ParasolLook.cs) -->
+    <EmbeddedResource Include="Assets\springbloom_parasol">
+      <LogicalName>springbloom_parasol</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Assets\muspel_channel_sound">
       <LogicalName>muspel_channel_sound</LogicalName>
     </EmbeddedResource>
@@ -277,6 +303,8 @@
     <None Include="Tools\render_items.py" />
     <None Include="Tools\render_armor.py" />
     <None Include="Tools\recolor_armor.py" />
+    <None Include="Tools\recolor_cape.py" />
+    <None Include="Tools\recolor_parasol.py" />
     <None Include="Tools\recolor_flames.py" />
     <None Include="Tools\make_channel_sound.py" />
     <None Include="Tools\legend_cloaks.py" />

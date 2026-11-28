@@ -6,7 +6,8 @@ namespace NhxMagicWeapons
 {
     // Two things Magic Supremacy's code does for the staves taken from it (PrefabItems), which their prefabs can't do
     // alone: the user's pick (2026-11-28), for those two staves only, the rest of them staying as their prefabs make them.
-    // Each is a component put on the prefab it changes (PrefabItems.AddFixes), so it touches nothing else.
+    // And the Lightcaller set's aura, healing friends only (FriendlyAura). Each is a component put on the prefab it
+    // changes (PrefabItems.AddFixes), so it touches nothing else.
 
     // Sanguine Concord's pellets (projectile_bloodcaller_staff_heal_DO) heal allies and fly through enemies, as in Magic
     // Supremacy (its ProjectileFriendlyHit). Alone, they'd only hit enemies, for no damage: the game hits allies with no
@@ -124,6 +125,38 @@ namespace NhxMagicWeapons
                     placed.RemoveAt(0);
                 }
             }
+        }
+    }
+
+    // The Lightcaller set's aura (aura_lightcaller_set_DO, its set bonus's start effect: an Aoe putting its heal on those
+    // within 8 m every 1.5 s) heals friends only: players (its wearer too), tames, and what players summon (tamed, or of
+    // the game's PlayerSpawned faction). Not enemies, nor the Dvergr or the training dummies (the Lightcaller tank design's
+    // step 6; the user, 2026-11-28: "I want the aura to apply to any friendly units: players, tames, summoned creatures
+    // (player owned)"). Its prefab asks only for friends, but against its owner (Aoe.ShouldHit), which Magic Supremacy's
+    // code gives it (PrefabOwnerBinder) and ours doesn't: with none, it healed everyone in reach, enemies too. Not who's
+    // channelling the Springbloom Parasol, whose own game refuses every heal (ParasolShield.NoHeal)
+    public class FriendlyAura : MonoBehaviour
+    {
+        // On the game that runs the aura (its owner's, the wearer's), for each collider in reach
+        [HarmonyPatch(typeof(Aoe), nameof(Aoe.ShouldHit))]
+        private static class ShouldHit
+        {
+            private static bool Prefix(Aoe __instance, Collider collider, ref bool __result)
+            {
+                if (!__instance.GetComponent<FriendlyAura>())
+                {
+                    return true;
+                }
+                GameObject hit = collider ? Projectile.FindHitObject(collider) : null;
+                Character character = hit ? hit.GetComponent<Character>() : null;
+                __result = character && IsFriend(character);
+                return false;
+            }
+        }
+
+        internal static bool IsFriend(Character character)
+        {
+            return character.IsPlayer() || character.IsTamed() || character.GetFaction() == Character.Faction.PlayerSpawned;
         }
     }
 }

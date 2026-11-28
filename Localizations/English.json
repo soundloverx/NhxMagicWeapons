@@ -113,5 +113,10 @@
   "se_nhx_windcaller_shield_tooltip": "Flowing leaves and wind soften harm, sheltering all within.",
   "se_nhx_windcaller_petal": "Petal Path",
   "se_nhx_windcaller_petal_tooltip": "Petals carry you with the wind, lightening your step and your burden.",
-  "msg_nhx_no_light": "There is no light coursing through this weapon"
+  "msg_nhx_no_light": "There is no light coursing through this weapon",
+  "msg_nhx_light_too_faint": "Not enough Stored Light",
+  "se_nhx_radiance": "Radiance",
+  "se_nhx_radiance_tooltip": "Stored light flows back into you, mending your wounds.",
+  "se_nhx_searing": "Searing Light",
+  "se_nhx_searing_tooltip": "The light that struck you back still burns, hotter with every blow."
 }

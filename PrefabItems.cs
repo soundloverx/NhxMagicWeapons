@@ -15,8 +15,9 @@ namespace NhxMagicWeapons
     // set bonuses and auras, without what Magic Supremacy's own code adds to them. Except two things, for the staves whose
     // main attack wouldn't work without them (the user's pick, 2026-11-28; PrefabItemFixes): Sanguine Concord's pellets
     // heal allies, and the Candle's sigil heals once and goes, 3 at most. Otherwise, as of 3.1.7:
-    // - the sets' auras have no owner, which Magic Supremacy gives them (PrefabOwnerBinder). The Lightcaller's heals
-    //   everyone within 8 m, enemies too, and the Bloodcaller's marks everyone within 30 m, its wearer too
+    // - the sets' auras have no owner, which Magic Supremacy gives them (PrefabOwnerBinder). The Bloodcaller's marks
+    //   everyone within 30 m, its wearer too. The Lightcaller's would heal everyone within 8 m, enemies too: it heals
+    //   friends only (FriendlyAura, the Lightcaller tank design's step 6)
     // - the Bloodcaller's mark does nothing. Magic Supremacy heals the wearer when a marked enemy dies (DeathTriggerSpawn)
     // - Blood Requiem's pellets heal 1 health each (the game's healthReturn), without Magic Supremacy's 1.5 more
     //   (ProjectileLifeSteal). Its secondary attack's zone asks for a status effect SE_BloodDebuff_DO that isn't in the
@@ -67,6 +68,8 @@ namespace NhxMagicWeapons
         private const string Sigil = "aoe_lightcaller_staff_sigil_DO";
         private const string SigilFlash = "fx_lightcaller_staff_sigil_hit_DO";
         private const int MaxSigils = 3;
+        // The Lightcaller set's aura, which heals friends only (FriendlyAura)
+        private const string LightcallerAura = "aura_lightcaller_set_DO";
 
         // Crafted at the Galdr Table with no extension, upgraded there up to Magic Supremacy's level 4 (one more station
         // level for each: 2, 3 and 4). Magic Supremacy crafts them at its own table (the Magic Weaver, levels 2 to 4)
@@ -261,6 +264,15 @@ namespace NhxMagicWeapons
             {
                 Plugin.Log.LogWarning($"{Sigil} isn't in the asset bundle: the Candle of Vital Light has no sigil.");
             }
+            GameObject aura = Plugin.Assets317.LoadAsset<GameObject>(LightcallerAura);
+            if (aura)
+            {
+                aura.AddComponent<FriendlyAura>();
+            }
+            else
+            {
+                Plugin.Log.LogWarning($"{LightcallerAura} isn't in the asset bundle: the Lightcaller set has no aura.");
+            }
         }
 
         private static void AddNamedEffects()
@@ -303,6 +315,11 @@ namespace NhxMagicWeapons
             {
                 AddStatusEffect(bonus, item.Set);
             }
+            // The parasol in the Lightcaller set's white and gold, before its look on the back is copied from it
+            if (item.Name == ParasolChannel.ItemPrefab)
+            {
+                ParasolLook.Apply(prefab);
+            }
             if (item.BackLook != null)
             {
                 AddBackLook(prefab, item.BackLook);
@@ -311,6 +328,11 @@ namespace NhxMagicWeapons
             if (item.Name == ParasolChannel.ItemPrefab)
             {
                 ParasolChannel.Add(shared);
+            }
+            // The cape's cloth glowing less, and more with the parasol
+            if (item.Name == "NhxLightcallerCape")
+            {
+                LightcallerCapeGlow.Add(prefab);
             }
             AudioRouting.Add(prefab);
 

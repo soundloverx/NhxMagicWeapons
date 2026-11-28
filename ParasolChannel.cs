@@ -8,8 +8,8 @@ namespace NhxMagicWeapons
 {
     // The Springbloom Parasol's shield with the Lightcaller set, the mage tank the user designed (2026-11-28; the design
     // doc "Lightcaller tank: the Springbloom Parasol", https://claude.ai/artifact/WdM8FaMHHk7gmpaexTa49A). This is its
-    // first step (the user, 2026-11-28: "yes, go ahead with step 1 and the spin"): the channel's frame, without what it
-    // does to damage yet.
+    // first step (the user, 2026-11-28: "yes, go ahead with step 1 and the spin"): the channel's frame. What it does to
+    // the damage and healing its player takes, and the reflection, are ParasolShield's; its flash when hit, ParasolFlash's.
     // - Without all four Lightcaller pieces on, neither of the parasol's attacks starts and no eitr goes: a message says
     //   so instead (CheckSet).
     // - With them, its main attack is a channel: the Staff of Frost's looping attack, held forward for as long as the
@@ -19,21 +19,23 @@ namespace NhxMagicWeapons
     //   ChannelSpeed of your speed, turning freely.
     // - Magic Supremacy's vortex swirls around the player for as long as the channel lasts, and the parasol turns around
     //   its shaft (the user, 2026-11-28: "Can the parasol rotate around its shaft during the channel? I feel like that
-    //   would be a cute touch"), speeding up and slowing down over s_spinUp seconds. Every game shows both: the
-    //   channelling player's game tells the others through its player's ZDO.
-    // The secondary attack stays the parasol's petal buff until the design's sigils replace it.
+    //   would be a cute touch"), half a turn a second, speeding up and slowing down over half a second. Every game shows
+    //   both: the channelling player's game tells the others through its player's ZDO.
+    // The secondary attack spends Stored Light on healing sigils (ParasolSigils), instead of the parasol's petal buff.
     [HarmonyPatch]
     internal class ParasolChannel : MonoBehaviour
     {
         // The item (PrefabItems), as a prefab and by its name
         internal const string ItemPrefab = "NhxSpringbloomParasol";
-        private const string ItemName = "$item_nhx_springbloomparasol";
+        internal const string ItemName = "$item_nhx_springbloomparasol";
         // The Lightcaller set's pieces, by name (PrefabItems)
         private static readonly string[] SetPieces =
         {
             "$item_nhx_lightcaller_hood", "$item_nhx_lightcaller_vestments", "$item_nhx_lightcaller_legwraps", "$item_nhx_lightcaller_cape",
         };
         private const string NoLightMessage = "$msg_nhx_no_light";
+        // The sigils' cast without a full segment of Stored Light
+        private const string FaintLightMessage = "$msg_nhx_light_too_faint";
 
         // The channel: the Staff of Frost's attack (staff_rapidfire, looping while held), its eitr a second (before the
         // game's discount for skill, a third off at 100: Staves\AttackEitr), taken in steps this far apart, and how fast
@@ -51,19 +53,33 @@ namespace NhxMagicWeapons
         private const float VortexLinger = 2f;
         private const float VortexDim = 0.3f;
 
-        // The spin: turns a second (negative: the other way), and the seconds it takes to get there from still and back.
-        // Tried with nhx_parasolspin, to be fixed once picked
-        internal static float s_spinTurns = 1f;
-        internal static float s_spinUp = 0.5f;
+        // The spin: turns a second (negative: the other way round the model's z), and the seconds it takes to get there
+        // from still and back. The user's picks (2026-11-28, tried in the game with a console command since removed:
+        // "I went for nhx_parasolspin -0.5 0.5")
+        private const float SpinTurns = -0.5f;
+        private const float SpinUp = 0.5f;
 
         private static readonly int s_channelKey = "nhx_parasol_channel".GetStableHashCode();
+        // The hits with an attacker taken while channelling, counted by the player's game, each a flash on every game
+        // (ParasolShield, ParasolFlash)
+        private static readonly int s_flashKey = "nhx_parasol_flash".GetStableHashCode();
         private static readonly int s_itemHash = ItemPrefab.GetStableHashCode();
         private static GameObject s_vortex;
+
+        // Stored Light (the design's step 4, the user, 2026-11-28: "go ahead with step 4"): at most this much, filled by the
+        // eitr hits take while channelling (ParasolShield), LightPerEitr for each 1% of max eitr. Its own player's only, on
+        // their game: never decaying, kept through changes of gear, never saved. A player's object is a new one after
+        // death and in each game, so it starts at 0 then. Shown by StoredLightBar
+        internal const float MaxLight = 100f;
+        private const float LightPerEitr = 1f;
+        private float m_light;
 
         // Every player's, on every game
         private Player m_player;
         private ZNetView m_nview;
         private GameObject m_vortex;
+        private ParasolFlash m_flash;
+        private int m_seenFlashes = -1;
         private float m_spinSpeed;
         private float m_spinAngle;
         // The parasol in hand being spun (VisEquipment's copy of its attach), its model and how it sits unspun
@@ -102,8 +118,13 @@ namespace NhxMagicWeapons
             channel.m_trailStartEffect = new EffectList();
             channel.m_hitEffect = new EffectList();
             channel.m_hitTerrainEffect = new EffectList();
+            Attack shield = shared.m_attack;
             shared.m_attack = channel;
-            // The game would charge the petal buff the channel's eitr (Staves\AttackEitr): its own, Magic Supremacy's 80
+            // The secondary attack: the sigils, cast as the shield was
+            ParasolSigils.Add(shared, shield);
+            // What reflected hits burn with when the player is alone
+            ParasolBurn.Add();
+            // The game would charge the sigils' cast the channel's eitr (Staves\AttackEitr): its own, none
             Staves.AttackEitr.Add(shared);
             s_vortex = CreateVortex();
         }
@@ -129,22 +150,55 @@ namespace NhxMagicWeapons
             __instance.gameObject.AddComponent<ParasolChannel>();
         }
 
-        // The local player's attacks with the parasol, without the set: none
+        // The local player's attacks with the parasol: none without the set, and no sigils without a full segment of light
         [HarmonyPrefix, HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
-        private static bool CheckSet(Humanoid __instance, ref bool __result)
+        private static bool CheckSet(Humanoid __instance, bool secondaryAttack, ref bool __result)
         {
-            if (__instance != Player.m_localPlayer)
+            if (!(__instance is Player player) || player != Player.m_localPlayer)
             {
                 return true;
             }
-            ItemDrop.ItemData weapon = __instance.GetCurrentWeapon();
-            if (weapon == null || weapon.m_shared.m_name != ItemName || HasSet(__instance))
+            ItemDrop.ItemData weapon = player.GetCurrentWeapon();
+            if (weapon == null || weapon.m_shared.m_name != ItemName)
             {
                 return true;
             }
-            __instance.Message(MessageHud.MessageType.Center, NoLightMessage);
+            string refusal = !HasSet(player) ? NoLightMessage
+                : secondaryAttack && !player.InAttack() && Light(player) < ParasolSigils.SegmentLight ? FaintLightMessage
+                : null;
+            if (refusal == null)
+            {
+                return true;
+            }
+            player.Message(MessageHud.MessageType.Center, refusal);
             __result = false;
             return false;
+        }
+
+        private static float Light(Player player)
+        {
+            ParasolChannel channel = player.GetComponent<ParasolChannel>();
+            return channel ? channel.m_light : 0f;
+        }
+
+        // On the player's own game, as the sigils go off: every full segment of light, how many
+        internal static int SpendSegments(Player player, float segment)
+        {
+            ParasolChannel channel = player.GetComponent<ParasolChannel>();
+            if (!channel || segment <= 0f)
+            {
+                return 0;
+            }
+            int segments = Mathf.FloorToInt(channel.m_light / segment + 0.0001f);
+            channel.m_light = Mathf.Max(0f, channel.m_light - segments * segment);
+            return segments;
+        }
+
+        // On any game, for any player: whether they channel, as their game tells the others
+        internal static bool IsChannelling(Player player)
+        {
+            ZNetView nview = player ? player.m_nview : null;
+            return nview && nview.IsValid() && nview.GetZDO().GetBool(s_channelKey);
         }
 
         private static bool HasSet(Humanoid humanoid)
@@ -184,17 +238,50 @@ namespace NhxMagicWeapons
             return attack != null && attack.m_loopingAttack && attack.m_weapon != null && attack.m_weapon.m_shared.m_name == ItemName;
         }
 
-        // On its own game: whether the player channels now
-        private static bool Channelling(Player player)
+        // On its own game: whether the player channels now (and ParasolShield's rules apply)
+        internal static bool Channelling(Player player)
         {
             Attack attack = player.m_currentAttack;
             return attack != null && !attack.IsDone() && !player.m_currentAttackIsSecondary && IsChannel(attack);
+        }
+
+        // On the player's own game: a hit with an attacker while channelling, which every game shows
+        internal static void Flash(Player player)
+        {
+            ZDO zdo = player.m_nview && player.m_nview.IsValid() ? player.m_nview.GetZDO() : null;
+            zdo?.Set(s_flashKey, zdo.GetInt(s_flashKey) + 1);
+        }
+
+        // On the player's own game: `eitr` taken by a hit while channelling
+        internal static void AddLight(Player player, float eitr)
+        {
+            ParasolChannel channel = player.GetComponent<ParasolChannel>();
+            float maxEitr = player.GetMaxEitr();
+            if (channel && maxEitr > 0f && eitr > 0f)
+            {
+                channel.m_light = Mathf.Min(MaxLight, channel.m_light + eitr / maxEitr * 100f * LightPerEitr);
+            }
+        }
+
+        // Whether the HUD shows the player's Stored Light: with the full Lightcaller set on and the parasol in hand
+        internal static bool ShowsLight(Player player, out float light)
+        {
+            ParasolChannel channel = player ? player.GetComponent<ParasolChannel>() : null;
+            light = channel ? channel.m_light : 0f;
+            ItemDrop.ItemData weapon = channel ? player.GetCurrentWeapon() : null;
+            return weapon != null && weapon.m_shared.m_name == ItemName && HasSet(player);
         }
 
         private void Awake()
         {
             m_player = GetComponent<Player>();
             m_nview = GetComponent<ZNetView>();
+            m_flash = new ParasolFlash(m_player);
+        }
+
+        private void OnDestroy()
+        {
+            m_flash.Stop();
         }
 
         private void Update()
@@ -212,6 +299,10 @@ namespace NhxMagicWeapons
                 {
                     zdo.Set(s_channelKey, channelling);
                 }
+                if (m_player == Player.m_localPlayer)
+                {
+                    ParasolShield.FlushReflections(m_player);
+                }
             }
             else
             {
@@ -223,6 +314,22 @@ namespace NhxMagicWeapons
             }
             UpdateVortex(channelling);
             UpdateSpin(channelling, Time.deltaTime);
+            UpdateFlash(zdo.GetInt(s_flashKey), Time.deltaTime);
+        }
+
+        // A flash for each hit counted since the last frame (those before this game saw the player don't count)
+        private void UpdateFlash(int flashes, float dt)
+        {
+            if (m_seenFlashes < 0)
+            {
+                m_seenFlashes = flashes;
+            }
+            else if (flashes != m_seenFlashes)
+            {
+                m_seenFlashes = flashes;
+                m_flash.Start();
+            }
+            m_flash.Update(dt);
         }
 
         private void UpdateVortex(bool channelling)
@@ -257,8 +364,8 @@ namespace NhxMagicWeapons
                 m_spinAngle = 0f;
                 m_spinSpeed = 0f;
             }
-            float top = s_spinTurns * 360f;
-            m_spinSpeed = Mathf.MoveTowards(m_spinSpeed, channelling ? top : 0f, Mathf.Abs(top) / Mathf.Max(s_spinUp, 0.01f) * dt);
+            float top = SpinTurns * 360f;
+            m_spinSpeed = Mathf.MoveTowards(m_spinSpeed, channelling ? top : 0f, Mathf.Abs(top) / SpinUp * dt);
             if (m_spinModel && m_spinSpeed != 0f)
             {
                 // Its shaft runs along the model's z, through its origin (Tools\fold_parasol.py)

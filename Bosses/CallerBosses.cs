@@ -32,7 +32,7 @@ namespace NhxMagicWeapons.Bosses
         // Each twin's health: 5000 at first, then half again (the user, 2026-11-15, after a full fight alone: "Next I want to
         // increase their health by 50%"). The game multiplies what they take by its divisor for the players near (CLLC's
         // health per player on the server)
-        private const float Health = 9000f;
+        private const float Health = 8000f;
         // Their two gaits: a monster's AI moves at m_speed and m_runSpeed, and their legs, twice as long, cover twice the
         // ground for each step (CallerBoss gives the animations half the speed). Walking as the player walks (1.6 m/s,
         // 3.2 for them); running at first as the player jogs (4 m/s, 8 for them), which outran the players (the user: "You
@@ -43,8 +43,8 @@ namespace NhxMagicWeapons.Bosses
         // (2026-11-22): a player with a speed mead jogs faster than 4.5 (Lupine Extract's +20%: ~4.6), and the hunters
         // fell behind until their rush (the user: "the hunter twin just walking around until the teleport cooldown ended,
         // then it returned to chase me"); at 5.5 it gains on a jog, and a sprint (7, 8 with the mead) still escapes it
-        private const float WalkSpeed = 1.6f * Size;
-        private const float RunSpeed = 5.5f;
+        private const float WalkSpeed = 1.5f * Size;
+        private const float RunSpeed = 5f;
         // How far they notice players (meters): seen within their view's angle, or heard
         private const float ViewRange = 40f;
         private const float HearRange = 30f;

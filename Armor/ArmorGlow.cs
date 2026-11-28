@@ -18,8 +18,10 @@ namespace NhxMagicWeapons.Armor
         // The set's four pieces and the staff (their prefab names' hashes)
         public int[] m_set = new int[0];
         public int m_staff;
-        // The glow without it, of the full glow; and how long it takes from one to the other
+        // The glow without it, of the full glow, and with it (the materials' own glow, unless below it: the Lightcaller
+        // cape, LightcallerCapeGlow); and how long it takes from one to the other
         public float m_minGlow = 0.2f;
+        public float m_maxGlow = 1f;
         public float m_fadeTime = 0.5f;
 
         private static readonly int s_emissionColor = Shader.PropertyToID("_EmissionColor");
@@ -106,9 +108,10 @@ namespace NhxMagicWeapons.Armor
 
         private void Update()
         {
-            float target = Wielding(m_equipment, m_set, m_staff) ? 1f : m_minGlow;
+            float target = Wielding(m_equipment, m_set, m_staff) ? m_maxGlow : m_minGlow;
             // As it is at first; then fading
-            float glow = m_glow < 0f ? target : Mathf.MoveTowards(m_glow, target, (1f - m_minGlow) * Time.deltaTime / m_fadeTime);
+            float speed = Mathf.Max(0.01f, Mathf.Abs(m_maxGlow - m_minGlow)) / m_fadeTime;
+            float glow = m_glow < 0f ? target : Mathf.MoveTowards(m_glow, target, speed * Time.deltaTime);
             if (glow == m_glow)
             {
                 return;
