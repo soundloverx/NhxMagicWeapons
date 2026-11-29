@@ -15,8 +15,8 @@ namespace NhxMagicWeapons
     // health, total damage per hit ... This will give us a good way of collecting data and figuring out the best numbers";
     // the doc's "The tank log"). Off unless the config's "Tank log" is on. A CSV file next to the config
     // (BepInEx\config\NhxMagicWeapons.tank_log.csv), added to across launches, a row for each event:
-    // - session (the log opening), spawn (each time the local player appears: skill, levels), stats (at load, what the
-    //   Lightcaller set and the parasol copied from the game's North items: PrefabItems)
+    // - session (the log opening), spawn (each time the local player appears: skill, levels), stats (at load, the
+    //   Lightcaller set's and the parasol's armor, durability and levels: Armor\LightcallerArmor, through PrefabItems)
     // - hit: a hit on the local player wearing the full set, from whom, as sent (raw: fire, poison and spirit in it, which
     //   the game then deals over time), after their armor and resistances (after_armor: without those), what it took from
     //   their health (taken), eitr (eitr_paid), the light it gave, what it sent back (reflected), and the armor piece it
@@ -195,7 +195,14 @@ namespace NhxMagicWeapons
                 s_channelEitr = player.GetEitr();
                 s_channelHits = 0;
                 s_channelEnd = null;
-                Write(new Row("channel_start"));
+                // What the parasol in hand's level makes of the channel (ParasolLevels)
+                int level = ParasolLevels.Level(player);
+                Write(new Row("channel_start")
+                {
+                    m_detail = $"parasol_level={level};eitr_per_pct={Num(ParasolLevels.EitrPerPercent(level))}"
+                        + $";reflect={Num(ParasolLevels.Reflected(level))};burn_cap={ParasolLevels.BurnCap(level)}"
+                        + $";segment_damage={Num(ParasolLevels.SegmentDamage(level))}",
+                });
             }
             else if (!channelling && s_channelling)
             {
@@ -239,12 +246,12 @@ namespace NhxMagicWeapons
                 + $";elemental_magic={Num(player.GetSkillLevel(Skills.SkillType.ElementalMagic))};world_damage_taken={Num(Game.m_localDamgeTakenRate)}";
         }
 
-        // At load (PrefabItems): what an item copied from one of the game's
-        internal static void Stats(string item, string from, ItemDrop.ItemData.SharedData shared, int stationLevel)
+        // At load (PrefabItems): a North item's armor, durability and levels (Armor\LightcallerArmor)
+        internal static void Stats(string item, ItemDrop.ItemData.SharedData shared, int stationLevel)
         {
             Write(new Row("stats")
             {
-                m_detail = $"item={item};from={from};armor={Num(shared.m_armor)};armor_per_level={Num(shared.m_armorPerLevel)};durability={Num(shared.m_maxDurability)}"
+                m_detail = $"item={item};armor={Num(shared.m_armor)};armor_per_level={Num(shared.m_armorPerLevel)};durability={Num(shared.m_maxDurability)}"
                     + $";durability_per_level={Num(shared.m_durabilityPerLevel)};max_level={shared.m_maxQuality};station_level={stationLevel}",
             });
         }
@@ -513,13 +520,14 @@ namespace NhxMagicWeapons
             }
         }
 
-        // What heals over time and up front come from: their status effect
+        // What heals over time and up front come from: their status effect. Only with the log on: these run for every status
+        // effect of every character this game runs, every frame, and the name is a new string each time
         [HarmonyPatch(typeof(SE_Stats), nameof(SE_Stats.UpdateStatusEffect))]
         private static class EffectTick
         {
             private static void Prefix(SE_Stats __instance)
             {
-                s_effectSource = EffectName(__instance);
+                s_effectSource = On ? EffectName(__instance) : null;
             }
 
             private static void Finalizer()
@@ -533,7 +541,7 @@ namespace NhxMagicWeapons
         {
             private static void Prefix(SE_Stats __instance)
             {
-                s_effectSource = EffectName(__instance);
+                s_effectSource = On ? EffectName(__instance) : null;
             }
 
             private static void Finalizer()

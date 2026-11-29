@@ -26,7 +26,7 @@ namespace NhxMagicWeapons
         // What the mod uses of Magic Supremacy 3.1.5's asset bundle (Tools\slim_bundle.py), embedded in the DLL
         private const string BundleResource = "nhx_magic_weapons";
         // And of 3.1.7's, under names of its own so that Unity loads it next to the first (Tools\slim_bundle.py): the
-        // Lightcaller and Bloodcaller sets, Tempest Eye and Blood Requiem (PrefabItems)
+        // Lightcaller set and the Springbloom Parasol (PrefabItems)
         private const string Bundle317Resource = "nhx_magic_weapons_317";
 
         internal static ManualLogSource Log { get; private set; }
@@ -67,7 +67,7 @@ namespace NhxMagicWeapons
             Assets317 = s_bundle317Stream != null ? AssetBundle.LoadFromStream(s_bundle317Stream) : null;
             if (Assets317 == null)
             {
-                Log.LogError($"Couldn't load the asset bundle {Bundle317Resource} from the DLL, so there are no Lightcaller or Bloodcaller sets, Tempest Eye or Blood Requiem.");
+                Log.LogError($"Couldn't load the asset bundle {Bundle317Resource} from the DLL, so there's no Lightcaller set or Springbloom Parasol.");
             }
 
             AddLocalizations();
@@ -114,7 +114,7 @@ namespace NhxMagicWeapons
             Armor.StormcallerArmor.Add();
             // They wear the sets
             Bosses.CallerBosses.Add();
-            // Magic Supremacy 3.1.7's sets and staves, as its prefabs make them, to try out
+            // Magic Supremacy 3.1.7's Lightcaller set and Springbloom Parasol, the Lightcaller tank
             if (Assets317)
             {
                 PrefabItems.Add();

@@ -70,7 +70,9 @@ namespace NhxMagicWeapons
         private static Attack s_channel;
 
         // Stored Light (the design's step 4, the user, 2026-11-28: "go ahead with step 4"): at most this much, filled by the
-        // eitr hits take while channelling (ParasolShield), LightPerEitr for each 1% of max eitr. Its own player's only, on
+        // hits taken while channelling (ParasolShield), LightPerEitr for each 1% of max health a hit would have taken: a
+        // hit worth 20% of health gives 20 light, whatever the max eitr or the eitr the parasol's level makes it cost (as
+        // when it cost 20% of max eitr). Its own player's only, on
         // their game: never decaying, kept through changes of gear, never saved. A player's object is a new one after
         // death and in each game, so it starts at 0 then. Shown by StoredLightBar
         internal const float MaxLight = 100f;
@@ -379,14 +381,14 @@ namespace NhxMagicWeapons
             zdo?.Set(s_flashKey, zdo.GetInt(s_flashKey) + 1);
         }
 
-        // On the player's own game: `eitr` taken by a hit while channelling
+        // On the player's own game: a hit taken while channelling, as the eitr it would cost at 1 for each 1% of max
+        // health (ParasolShield)
         internal static void AddLight(Player player, float eitr)
         {
             ParasolChannel channel = player.GetComponent<ParasolChannel>();
-            float maxEitr = player.GetMaxEitr();
-            if (channel && maxEitr > 0f && eitr > 0f)
+            if (channel && eitr > 0f)
             {
-                channel.m_light = Mathf.Min(MaxLight, channel.m_light + eitr / maxEitr * 100f * LightPerEitr);
+                channel.m_light = Mathf.Min(MaxLight, channel.m_light + eitr * LightPerEitr);
             }
         }
 
@@ -408,7 +410,7 @@ namespace NhxMagicWeapons
 
         private void OnDestroy()
         {
-            m_flash.Stop();
+            m_flash.Free();
         }
 
         private void Update()

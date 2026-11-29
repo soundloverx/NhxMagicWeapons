@@ -107,6 +107,18 @@ namespace NhxMagicWeapons
             m_age = -1f;
         }
 
+        // For good, as its player goes (ParasolChannel.OnDestroy): off the meshes, and its copy of the glow freed, which
+        // Unity would otherwise keep for as long as the game runs
+        internal void Free()
+        {
+            Stop();
+            if (m_material)
+            {
+                Object.Destroy(m_material);
+                m_material = null;
+            }
+        }
+
         private void Show()
         {
             float left = 1f - Mathf.Clamp01(m_age / FadeTime);

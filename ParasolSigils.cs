@@ -19,8 +19,9 @@ namespace NhxMagicWeapons
     //   comes.
     // - All five segments at once (a full bar): each sigil also gives RadianceHeal over RadianceTime (SE_NhxRadiance),
     //   which a second one restarts rather than adds to.
-    // The bolt and the sigil are our own copies of the Candle's, so that the Candle can change or go; its sigil's flash
-    // and the burst are Magic Supremacy's, from our own bundle
+    // The bolt and the sigil are our own copies of the Candle of Vital Light's, which is gone from the mod (2026-11-29) but
+    // whose bolt, sigil, flash and heal stay in our bundle for these (Tools\slim_bundle.py); its sigil's flash and the
+    // burst are Magic Supremacy's, from that bundle
     [HarmonyPatch]
     internal static class ParasolSigils
     {
@@ -127,8 +128,8 @@ namespace NhxMagicWeapons
             return bolt;
         }
 
-        // The Candle's sigil, as it looks, with this one's rules instead of its area effect (and of OneHitAoe, which the
-        // Candle's has: PrefabItems.AddFixes), and without its camera shake as it appears
+        // The Candle's sigil, as it looks, with this one's rules instead of its area effect, and without its camera shake
+        // as it appears
         private static GameObject CreateSigil()
         {
             GameObject source = Plugin.Assets317.LoadAsset<GameObject>(SigilSource);
@@ -138,7 +139,6 @@ namespace NhxMagicWeapons
                 return null;
             }
             GameObject sigil = PrefabManager.Instance.CreateClonedPrefab("NhxParasolSigil", source);
-            Object.DestroyImmediate(sigil.GetComponent<OneHitAoe>());
             Object.DestroyImmediate(sigil.GetComponent<Aoe>());
             foreach (CamShaker shaker in sigil.GetComponentsInChildren<CamShaker>(true))
             {
@@ -225,6 +225,9 @@ namespace NhxMagicWeapons
         private const float Height = 1.5f;
         private const float CheckEvery = 0.1f;
         private static readonly int s_fullKey = "nhx_sigil_full".GetStableHashCode();
+        // When it first ran (network time, ticks), so that its lifetime goes on counting from there when another game
+        // takes it over, or when someone comes back to one left behind
+        private static readonly int s_bornKey = "nhx_sigil_born".GetStableHashCode();
 
         public float m_heal;
         public float m_lifetime;
@@ -232,7 +235,6 @@ namespace NhxMagicWeapons
         public GameObject m_flash;
 
         private ZNetView m_nview;
-        private float m_age;
         private float m_check;
 
         private void Awake()
@@ -254,8 +256,7 @@ namespace NhxMagicWeapons
             {
                 return;
             }
-            m_age += Time.deltaTime;
-            if (m_age >= m_lifetime)
+            if (Age() >= m_lifetime)
             {
                 ZNetScene.instance.Destroy(gameObject);
                 return;
@@ -281,6 +282,20 @@ namespace NhxMagicWeapons
                 Take(player);
                 return;
             }
+        }
+
+        // Seconds since it first ran, on whichever game
+        private float Age()
+        {
+            ZDO zdo = m_nview.GetZDO();
+            long now = ZNet.instance.GetTime().Ticks;
+            long born = zdo.GetLong(s_bornKey);
+            if (born == 0L)
+            {
+                zdo.Set(s_bornKey, now);
+                return 0f;
+            }
+            return (float)System.TimeSpan.FromTicks(now - born).TotalSeconds;
         }
 
         // Healed, unless channelling: then it's wasted

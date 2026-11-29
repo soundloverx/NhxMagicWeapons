@@ -48,10 +48,10 @@ namespace NhxMagicWeapons
             ("width", "its core's width at the parasol, in meters", 0.07f, 0.005f, 1f),
             ("sheath", "its glow's width, times the core's", 3.5f, 0f, 20f),
             ("sag", "how far it droops as it fades, a share of its length", 0.1f, -2f, 2f),
-            ("petals", "petals shed a meter of its length as it unrolls", 6f, 0f, 100f),
+            ("petals", "petals shed a meter of its length as it unrolls", 4f, 0f, 100f),
             ("burst", "petals bursting where it snaps", 12f, 0f, 200f),
-            ("petalsize", "a petal's size in meters", 0.5f, 0.005f, 2f),
-            ("petallife", "seconds a petal lasts", 0.7f, 0.05f, 10f),
+            ("petalsize", "a petal's size in meters", 0.3f, 0.005f, 2f),
+            ("petallife", "seconds a petal lasts", 0.5f, 0.05f, 10f),
         };
 
         private static readonly Dictionary<string, float> s_values = new Dictionary<string, float>();

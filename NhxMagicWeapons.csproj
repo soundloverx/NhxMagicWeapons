@@ -133,6 +133,7 @@
     <Compile Include="Armor\ArmorLegendFx.cs" />
     <Compile Include="Armor\FirecallerColors.cs" />
     <Compile Include="Armor\LevelSetBonus.cs" />
+    <Compile Include="Armor\LightcallerArmor.cs" />
     <Compile Include="Armor\StormcallerArmor.cs" />
     <Compile Include="ArmorLookCommands.cs" />
     <Compile Include="AudioRouting.cs" />
@@ -186,6 +187,7 @@
     <Compile Include="ParasolBurn.cs" />
     <Compile Include="ParasolChannel.cs" />
     <Compile Include="ParasolFlash.cs" />
+    <Compile Include="ParasolLevels.cs" />
     <Compile Include="ParasolLook.cs" />
     <Compile Include="ParasolShield.cs" />
     <Compile Include="ParasolSigils.cs" />
@@ -276,8 +278,8 @@
     <EmbeddedResource Include="Assets\nhx_magic_weapons">
       <LogicalName>nhx_magic_weapons</LogicalName>
     </EmbeddedResource>
-    <!-- And what it uses of Magic Supremacy 3.1.7's (Tools\slim_bundle.py): the Lightcaller and Bloodcaller sets, Tempest
-         Eye and Blood Requiem -->
+    <!-- And what it uses of Magic Supremacy 3.1.7's (Tools\slim_bundle.py): the Lightcaller set and the Springbloom
+         Parasol -->
     <EmbeddedResource Include="Assets\nhx_magic_weapons_317">
       <LogicalName>nhx_magic_weapons_317</LogicalName>
     </EmbeddedResource>

@@ -16,14 +16,16 @@ namespace NhxMagicWeapons
     // - A tap casts at once (on release): one tendril for each enemy within Reach in front of the player (HalfAngle each
     //   side of where the camera looks, wider up close; the camera's tilt doesn't count) and in sight, at most
     //   MaxTendrils ("there should be one per enemy in range, not 5 every time. It would make it look more magical, more
-    //   aware"), or one lashing ahead when there's none. Each deals Damage, nudges its enemy Nudge meters toward the
+    //   aware"), or one lashing ahead when there's none, which hits what the crosshair points at if it breaks and no
+    //   player built it (FindObject). Each deals Damage, nudges its enemy Nudge meters toward the
     //   player, and taunts it for TauntTime. The player turns to where the camera looks as it starts, as for the game's
     //   staves (which it doesn't do by itself for an attack like this one, shooting nothing). The enemies in front as it
     //   starts are the ones it goes for, wherever they run while it plays (within Leash past Reach, in sight), along
     //   with any others in front as it goes off.
     // - Held, it charges with light: a segment of Stored Light every ChargeStep, up to all of them, the bar draining as it
-    //   goes. Each segment adds DamagePerSegment of the tap's damage, BurnPerSegment stacks of Searing Light (the burn is
-    //   always applied: "remove the solo-only restriction"), SlowPerSegment of slow for SlowTime (at most MaxSlow),
+    //   goes. Each segment adds damage by the parasol's level (ParasolLevels.SegmentDamage: 40 at level 1, 80 at level
+    //   20), BurnPerSegment stacks of Searing Light up to the parasol's cap (ParasolLevels.BurnCap; the burn is always
+    //   applied: "remove the solo-only restriction"), SlowPerSegment of slow for SlowTime (at most MaxSlow),
     //   NudgePerSegment of nudge ("Can we apply a slow, but also nudge the enemies towards me? Not pulling all the way,
     //   just a couple of meters") and TauntPerSegment of taunt. A charge that doesn't become a cast (block, a weapon
     //   change, a stagger) gives its light back.
@@ -72,7 +74,6 @@ namespace NhxMagicWeapons
         // What each tendril does at a tap, and what each segment adds. Damage is untyped, as the reflection's: no
         // resistance changes it. First guesses, for the tank log to settle
         private const float Damage = 40f;
-        private const float DamagePerSegment = 1f;
         private const float TauntTime = 8f;
         private const float TauntPerSegment = 2f;
         private const int BurnPerSegment = 2;
@@ -116,6 +117,12 @@ namespace NhxMagicWeapons
             internal int m_segments;
             internal float m_damage;
             internal float m_nudge;
+            // The parasol's burn stack cap (ParasolLevels.BurnCap)
+            internal int m_burnCap;
+            // Or, with no enemy, the thing it lashes at (FindObject): what was hit, its collider and where
+            internal GameObject m_object;
+            internal Collider m_collider;
+            internal Vector3 m_point;
         }
 
         private static readonly List<Strike> s_strikes = new List<Strike>();
@@ -186,6 +193,20 @@ namespace NhxMagicWeapons
             GameObject flash = PrefabManager.Instance.CreateClonedPrefab(HitFlashName, source);
             Object.DestroyImmediate(flash.GetComponent<ZSyncTransform>());
             Object.DestroyImmediate(flash.GetComponent<ZNetView>());
+            // Without its point light (20 m, fading over 2.5 s; the user, 2026-11-29: "it has a light attached to it and I
+            // want that removed because it doesn't look good most of the time"): its sparks, ring and sound stay. The
+            // sigils' own flash keeps its light (ParasolSigils)
+            foreach (Light light in flash.GetComponentsInChildren<Light>(true))
+            {
+                if (light.transform != flash.transform)
+                {
+                    Object.DestroyImmediate(light.gameObject);
+                }
+                else
+                {
+                    Object.DestroyImmediate(light);
+                }
+            }
             return flash;
         }
 
@@ -292,7 +313,11 @@ namespace NhxMagicWeapons
                 s_strikes.RemoveAt(i);
                 if (strike.m_target && !strike.m_target.IsDead() && !player.IsDead())
                 {
-                    Hit(player, strike.m_target, strike.m_segments, strike.m_damage, strike.m_nudge);
+                    Hit(player, strike.m_target, strike.m_segments, strike.m_damage, strike.m_nudge, strike.m_burnCap);
+                }
+                else if (strike.m_object && !player.IsDead())
+                {
+                    HitObject(player, strike);
                 }
             }
         }
@@ -374,19 +399,101 @@ namespace NhxMagicWeapons
                 }
             }
             s_fresh.Clear();
-            float damage = Damage * (1f + DamagePerSegment * segments);
+            int parasolLevel = weapon != null ? Mathf.Max(1, weapon.m_quality) : 1;
+            float damage = Damage + ParasolLevels.SegmentDamage(parasolLevel) * segments;
+            int burnCap = ParasolLevels.BurnCap(parasolLevel);
             float nudge = Nudge + NudgePerSegment * segments;
             float at = Time.time + WhipLook.Unroll;
             foreach (Character target in s_targets)
             {
-                s_strikes.Add(new Strike { m_target = target, m_at = at, m_segments = segments, m_damage = damage, m_nudge = nudge });
+                s_strikes.Add(new Strike { m_target = target, m_at = at, m_segments = segments, m_damage = damage, m_nudge = nudge, m_burnCap = burnCap });
             }
             if (s_targets.Count > 0)
             {
                 player.RaiseSkill(weapon.m_shared.m_skillType, SkillRaise);
             }
-            Publish(player, eye, Tilted(aim, level), segments);
+            // With no enemy, what the crosshair points at, if it breaks: the one lash goes there and hits it
+            bool onObject = false;
+            Vector3 objectPoint = Vector3.zero;
+            if (s_targets.Count == 0 && FindObject(player, out GameObject thing, out Collider collider, out objectPoint))
+            {
+                onObject = true;
+                s_strikes.Add(new Strike { m_object = thing, m_collider = collider, m_point = objectPoint, m_at = at, m_damage = damage });
+                miss = "object:" + Utils.GetPrefabName(thing);
+            }
+            Publish(player, eye, Tilted(aim, level), segments, onObject, objectPoint);
             TankLog.Lash(player, segments, segments * ParasolSigils.SegmentLight, s_targets, damage, kept, s_targets.Count == 0 ? miss : null);
+        }
+
+        // With no enemy to lash (the user, 2026-11-29: "when I should use a weapon to hit an object, I should be able to
+        // use the whip instead", and "let it deal damage to anything but player builds and see what happens"): the
+        // first thing on the crosshair's line within Reach past the player, if it has health (the game's IDestructible:
+        // props, pots, spawners, rocks, trees, ruins, dungeon walls...) and isn't something a player built. A creature,
+        // or something solid without health, in the way stops the line: no hit then. The camera's line, as the staves
+        // aim (StaffHits.AimAtCrosshair), from past the player, what's between the camera and them not counting
+        private static bool FindObject(Player player, out GameObject found, out Collider collider, out Vector3 point)
+        {
+            found = null;
+            collider = null;
+            point = Vector3.zero;
+            GameCamera camera = GameCamera.instance;
+            if (!camera)
+            {
+                return false;
+            }
+            Vector3 origin = camera.transform.position;
+            Vector3 forward = camera.transform.forward;
+            float skip = Mathf.Max(0f, Vector3.Dot(player.GetCenterPoint() - origin, forward));
+            RaycastHit[] hits = Physics.RaycastAll(origin + forward * skip, forward, Reach, StaffHits.RayMask, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
+            {
+                GameObject thing = Projectile.FindHitObject(hit.collider);
+                if (!thing || thing == player.gameObject || thing.transform.IsChildOf(player.transform))
+                {
+                    continue;
+                }
+                if (thing.GetComponent<Character>() || thing.GetComponent<IDestructible>() == null)
+                {
+                    return false;
+                }
+                Piece piece = thing.GetComponent<Piece>();
+                if (piece && piece.IsPlacedByPlayer())
+                {
+                    return false;
+                }
+                found = thing;
+                collider = hit.collider;
+                point = hit.point;
+                return true;
+            }
+            return false;
+        }
+
+        // A whip's hit on a thing: its damage only (the taunt, slow, nudge and burn are for creatures), untyped, so no
+        // resistance changes it, and with no tool tier (the user: "no need to give it tool properties"): what asks for a
+        // tier is too hard for it. Its collider, for rocks hit piece by piece (MineRock5)
+        private static void HitObject(Player player, Strike strike)
+        {
+            IDestructible destructible = strike.m_object.GetComponent<IDestructible>();
+            if (destructible == null)
+            {
+                return;
+            }
+            HitData hit = new HitData();
+            hit.m_damage.m_damage = strike.m_damage;
+            hit.m_point = strike.m_point;
+            Vector3 dir = strike.m_point - player.GetEyePoint();
+            hit.m_dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : player.transform.forward;
+            hit.m_hitCollider = strike.m_collider;
+            // As the game's own attacks do, so that a world that locks tools to its level doesn't refuse it
+            hit.m_itemWorldLevel = (byte)Game.m_worldLevel;
+            hit.m_hitType = HitData.HitType.PlayerHit;
+            hit.m_blockable = false;
+            hit.m_dodgeable = false;
+            hit.m_ranged = true;
+            hit.SetAttacker(player);
+            destructible.Damage(hit);
         }
 
         // Where a tendril lashing at nothing goes: where the camera looks, its tilt up or down at most EmptyTilt
@@ -440,7 +547,7 @@ namespace NhxMagicWeapons
             }
         }
 
-        private static void Hit(Player player, Character target, int segments, float damage, float nudge)
+        private static void Hit(Player player, Character target, int segments, float damage, float nudge, int burnCap)
         {
             Vector3 back = player.transform.position - target.transform.position;
             back.y = 0f;
@@ -459,14 +566,17 @@ namespace NhxMagicWeapons
             hit.m_ranged = true;
             hit.m_skillRaiseAmount = Mark;
             hit.m_statusEffectHash = LashedHash;
+            // Its segments, and the parasol's burn cap, for the game running the enemy (SE_NhxLashed.SetLevel): nothing
+            // else reads a hit's levels (Character.RPC_Damage gives them to its status effect)
             hit.m_itemLevel = (short)segments;
+            hit.m_skillLevel = burnCap;
             hit.SetAttacker(player);
             target.Damage(hit);
         }
 
         // Where the tendrils go, for every game to draw: each enemy (and where it is now, for a game that doesn't have it),
         // or a point ahead (where the aim meets something first, within reach) when there's none; and the cast's segments
-        private static void Publish(Player player, Vector3 eye, Vector3 aim, int segments)
+        private static void Publish(Player player, Vector3 eye, Vector3 aim, int segments, bool onObject, Vector3 objectPoint)
         {
             ZNetView nview = player.m_nview;
             if (!nview || !nview.IsValid())
@@ -474,7 +584,15 @@ namespace NhxMagicWeapons
                 return;
             }
             ZDO zdo = nview.GetZDO();
-            if (s_targets.Count == 0)
+            if (s_targets.Count == 0 && onObject)
+            {
+                // At the thing it hits, which snaps with the hit's flash, as on an enemy
+                zdo.Set(LashEndKeys[0], objectPoint);
+                zdo.Set(LashTargetKeys[0], ZDOID.None);
+                zdo.Set(LashCountKey, 1);
+                zdo.Set(LashHitKey, true);
+            }
+            else if (s_targets.Count == 0)
             {
                 Vector3 end = Physics.Raycast(eye, aim, out RaycastHit hit, Reach, StaffHits.SightMask, QueryTriggerInteraction.Ignore)
                     ? hit.point : eye + aim * Reach;
@@ -569,8 +687,9 @@ namespace NhxMagicWeapons
 
     // A tendril's hold on an enemy, on the game that runs it (status effects only run there). Each lash sets it anew:
     // the taunt for its time, a slow for its segments, and their burn stacks (ParasolBurn's status effect, added once a
-    // stack, as each new hit adds one). The game adds it from the hit, then gives it the hit's item level (the segments),
-    // then the attacker (Character.RPC_Damage), so it acts on the attacker
+    // stack, as each new hit adds one, up to the parasol's cap). The game adds it from the hit, then gives it the hit's
+    // item level (the segments) and skill level (the cap), then the attacker (Character.RPC_Damage), so it acts on the
+    // attacker
     internal class SE_NhxLashed : StatusEffect
     {
         internal float m_tauntTime;
@@ -581,6 +700,7 @@ namespace NhxMagicWeapons
         internal float m_slowTime;
 
         private int m_segments;
+        private int m_burnCap;
         private ZDOID m_taunterId = ZDOID.None;
         private Character m_taunter;
         private float m_slow;
@@ -590,6 +710,7 @@ namespace NhxMagicWeapons
         {
             base.SetLevel(itemLevel, skillLevel);
             m_segments = Mathf.Max(0, itemLevel);
+            m_burnCap = Mathf.Max(0, Mathf.RoundToInt(skillLevel));
         }
 
         public override void SetAttacker(Character attacker)
@@ -615,13 +736,14 @@ namespace NhxMagicWeapons
                 ai.m_targetCreature = attacker;
                 ai.m_targetStatic = null;
             }
-            int stacks = m_burnPerSegment * m_segments;
+            // More than the cap would add nothing (SE_NhxSearingLight.SetLevel holds it there)
+            int stacks = Mathf.Min(m_burnPerSegment * m_segments, m_burnCap);
             if (stacks > 0)
             {
                 SEMan seman = m_character.GetSEMan();
                 for (int i = 0; i < stacks; i++)
                 {
-                    seman.AddStatusEffect(ParasolBurn.Hash, true);
+                    seman.AddStatusEffect(ParasolBurn.Hash, true, m_burnCap);
                 }
                 seman.GetStatusEffect(ParasolBurn.Hash)?.SetAttacker(attacker);
             }
