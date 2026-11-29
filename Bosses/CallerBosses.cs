@@ -17,7 +17,7 @@ namespace NhxMagicWeapons.Bosses
     // hidden, wearing a set, twice a player's size; a monster's AI with its attacks (BossAttacks); bosses to the game
     // (their bars, their music: TwinsMusic), dropping nothing themselves (the pair's drops: TwinsBond.Won). Summon the pair
     // at an altar (TwinsAltars; linked: TwinsBond), or one with devcommands' "spawn NhxStormcallerBoss" /
-    // "spawn NhxFirecallerBoss"; nhx_boss sets their armor's level or their health (BossCommand). What makes them move as a big player is CallerBoss.
+    // "spawn NhxFirecallerBoss". What makes them move as a big player is CallerBoss.
     // The fight's core (the user, 2026-11-14: "build the core loop"): the elements building on players, the swaps and the
     // twins' roles (TwinsDuel, TwinsAI); they die together, or the survivor raises the other (TwinsBond). Built since:
     // only the two staves in hand (TwinsJudgment, TwinsRules); the altar, its arena and the lodestone (TwinsAltars,
@@ -75,8 +75,21 @@ namespace NhxMagicWeapons.Bosses
             BossAttacks.AddRunes();
             TwinsStorm.AddPrefabs();
             TwinsPulse.AddPrefabs();
-            AddBoss(StormName, "$enemy_nhx_stormcaller", body, Armor.StormcallerArmor.StormPieces, Element.Storm, BossAttacks.AddStormCall(), BossAttacks.AddStormBolt());
-            AddBoss(FireName, "$enemy_nhx_firecaller", body, Armor.StormcallerArmor.FirePieces, Element.Fire, BossAttacks.AddFireFlames(), BossAttacks.AddFireSigil());
+            AddBoss(StormName, "$enemy_nhx_stormcaller", body, Armor.Stormcaller.StormcallerArmor.Pieces, Element.Storm, BossAttacks.AddStormCall(), BossAttacks.AddStormBolt());
+            AddBoss(FireName, "$enemy_nhx_firecaller", body, Armor.Firecaller.FirecallerArmor.Pieces, Element.Fire, BossAttacks.AddFireFlames(), BossAttacks.AddFireSigil());
+        }
+
+        // Each frame (Plugin.Update): the twins' fight for the local player (its stacks and swaps: TwinsDuel), the altar's
+        // wave, the items, the arena's stasis, the voices, and the logs
+        internal static void Update(float dt)
+        {
+            TwinsDuel.Update(dt);
+            TwinsWave.Update();
+            TwinsItems.Update();
+            TwinsStasis.Update(dt);
+            TwinsVoices.Update();
+            TwinsLog.Update(dt);
+            TwinsMoveLog.Update(dt);
         }
 
         private static void AddBoss(string name, string displayName, GameObject body, List<GameObject> pieces, Element element, params GameObject[] attacks)

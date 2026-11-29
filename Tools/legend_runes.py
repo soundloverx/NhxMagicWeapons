@@ -1,10 +1,10 @@
-# Makes Assets\legend_runes from Assets\magic_supremacy: the runes' glow maps (Armor\ArmorLegendRunes.cs). The user,
-# 2026-11-13, after mock-up renders: "Let's also try the runes"; then "Can we keep runes for the Firecaller set only?",
-# so only the Firecaller's Regalia's maps are made (SETS; "storm" makes Stormcaller's Raiment's too). Light spreads
-# over the sets' details as they level up: the modeled gems (the hood's forehead gem, the gems on the robe, shoulders
-# and belt: T_1018303_Gem_D), the painted magenta gems on the metal (T_1018303_Equip_03_D, hues 270-310 degrees; its
-# lavender cloth wraps are bluer, 240-255), and fainter, the violet bands on the cloth (T_1018303_Equip_01_D, hues
-# 256-280, well saturated; the dark cloth isn't). Each
+# Makes Assets\legend_runes from Assets\magic_supremacy: the runes' glow maps (Armor\Shared\Legend\ArmorLegendRunes.cs).
+# The user, 2026-11-13, after mock-up renders: "Let's also try the runes"; then "Can we keep runes for the Firecaller
+# set only?", so only the Firecaller's Regalia's maps are made (SETS; "storm" makes Stormcaller's Raiment's too). Light
+# spreads over the sets' details as they level up: the modeled gems (the hood's forehead gem, the gems on the robe,
+# shoulders and belt: T_1018303_Gem_D), the painted magenta gems on the metal (T_1018303_Equip_03_D, hues 270-310
+# degrees; its lavender cloth wraps are bluer, 240-255), and fainter, the violet bands on the cloth
+# (T_1018303_Equip_01_D, hues 256-280, well saturated; the dark cloth isn't). Each
 # glows in its own hue leaning halfway to the set's glow: Stormcaller's blue-violet, the Firecaller's orange (its hues
 # taken from its red textures, as Tools\recolor_armor.py makes them). The cloak isn't here: it has its own look
 # (Tools\legend_cloaks.py), which takes its only emission map.

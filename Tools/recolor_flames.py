@@ -1,6 +1,6 @@
 # Makes Assets\blue_flames from Assets\magic_supremacy: the textures of the Incinerator's flamethrower flames
 # (fx_firecaller_staff_thrower_DO) in blue, for the Wrath of Muspelheim's flamethrower with the whole Firecaller's Regalia
-# on (Staves\WrathOfMuspelheim\Effects\BlueFlames.cs, which makes the particles' colours and the light blue the same way).
+# on (Weapons\WrathOfMuspelheim\Effects\BlueFlames.cs, which makes the particles' colours and the light blue the same way).
 # Embedded in the DLL.
 #
 #   python Tools\recolor_flames.py Assets\magic_supremacy Assets\blue_flames

@@ -6,7 +6,7 @@
 #   python -I Tools\extract_staff_parts.py Assets\magic_supremacy storms Assets\staff_of_storms_parts.bin
 #   python -I Tools\extract_staff_parts.py Assets\magic_supremacy muspelheim Assets\muspelheim_parts.bin
 #
-# storms: the Staff of Storms' model (Thundersurge's mesh "4MainCore"), for Staves\StaffOfStorms\Effects\StaffModel.cs.
+# storms: the Staff of Storms' model (Thundersurge's mesh "4MainCore"), for Weapons\StaffOfStorms\Effects\StaffModel.cs.
 # The parts, in mesh units (the model scales them by 30, so 1 m is 1/30):
 # - prong0-3: the 4 prongs of the head, pieces of the textured submesh (2) beyond 0.6 m, reaching out more than 0.1 m:
 #   in the order they come, +y, -y (the opposite one), +x, -x
@@ -16,7 +16,7 @@
 # - body: the rest, submeshes 1 to 4
 #
 # muspelheim: the Wrath of Muspelheim's swirls (the Incinerator's mesh "FireMainSwirl", the black ribbons twisting
-# around the staff, turned by its animation), for Staves\WrathOfMuspelheim\Effects\StaffModel.cs. Its 6 pieces, in pairs
+# around the staff, turned by its animation), for Weapons\WrathOfMuspelheim\Effects\StaffModel.cs. Its 6 pieces, in pairs
 # twisting around each other: swirl_head0-1 around the flame crystal, swirl_shaft0-1 around the lower shaft,
 # swirl_butt0-1 around the butt's crystal (each pair in the order of their middle's angle around the staff). Nothing is
 # left of the mesh: no body.

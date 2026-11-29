@@ -1,4 +1,5 @@
-# Makes Assets\legend_cloaks from Assets\magic_supremacy: the cloaks' high-level textures (Armor\ArmorLegendCloak.cs).
+# Makes Assets\legend_cloaks from Assets\magic_supremacy: the cloaks' high-level textures
+# (Armor\Shared\Legend\ArmorLegendCloak.cs).
 # The user, 2026-11-13, after mock-ups of patterns on the whole sets' cloth: "the sets will look too "busy" :) Let's try
 # to only apply the idea on the cloak instead of the entire set. Static texture, but with a faint pulse." The cloak has a
 # texture of its own (T_1018303_Equip_05_D: violet cloth with painted swirls), so only it changes:

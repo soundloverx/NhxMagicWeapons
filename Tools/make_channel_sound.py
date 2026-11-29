@@ -1,5 +1,5 @@
 # Makes Assets\muspel_channel_sound from two Mixkit sounds the user picked (2026-11-10), kept in Assets\Sounds\: the
-# Wrath of Muspelheim's channelled beam's sound (Staves\WrathOfMuspelheim\Effects\ChannelSound.cs). Embedded in the DLL.
+# Wrath of Muspelheim's channelled beam's sound (Weapons\WrathOfMuspelheim\Effects\ChannelSound.cs). Embedded in the DLL.
 #
 #   python Tools\make_channel_sound.py Assets\Sounds\mixkit-long-fire-beam-1336.wav Assets\Sounds\mixkit-aggressive-fire-flame-1333.wav Assets\muspel_channel_sound
 #

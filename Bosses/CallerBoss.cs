@@ -1,18 +1,19 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.StaffOfStorms;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim;
 using UnityEngine;
 
 namespace NhxMagicWeapons.Bosses
 {
     // On each boss (CallerBosses), on every game:
-    // - Its armor's level, which the legendary looks go by (Armor\ArmorLegend: particles from 12, the cloak from 15, the
-    //   signatures at 20...): its pieces' level, set from its ZDO (20 unless nhx_boss says otherwise). Every game gives a
-    //   monster its default items itself, at level 1; the owner's are the ones that count, and ArmorLegend shares the
-    //   set's level from there
-    // - Its set glowing fully and crackling, as with the set's staff in hand (Armor\ArmorGlow.Wielding asks Empowered)
+    // - Its armor's level, which the legendary looks go by (Armor\Shared\Legend\ArmorLegend: particles from 12, the
+    //   cloak from 15, the signatures at 20...): its pieces' level, ArmorLevel (nhx_boss could set it until
+    //   2026-11-30). Every game gives a monster its default items itself, at level 1; the owner's are the ones that
+    //   count, and ArmorLegend shares the set's level from there
+    // - Its set glowing fully and crackling, as with the set's staff in hand (Armor\Shared\ArmorGlow.Wielding asks
+    //   Empowered)
     // - Its legs' pace: the player's walk and jog animations are picked by the speed the game gives them (forward_speed,
     //   sideway_speed, in m/s), and its legs are twice as long, so at twice a player's speed the animations are given
     //   the player's (StrideScale), and its feet stay on the ground
@@ -21,8 +22,7 @@ namespace NhxMagicWeapons.Bosses
     // (TwinsBond: raising it if it falls), and its ward against its own element's staff (Ward: TwinsRules)
     internal class CallerBoss : MonoBehaviour
     {
-        internal const int DefaultLevel = 20;
-        internal static readonly int LevelKey = "nhx_boss_level".GetStableHashCode();
+        private const int ArmorLevel = 20;
         internal const string PunishRpc = "NhxTwinsPunish";
         private const string WardRpc = "NhxTwinsWard";
         internal const string PresentRpc = "NhxTwinsPresent";
@@ -499,7 +499,7 @@ namespace NhxMagicWeapons.Bosses
 
         private void UpdateLevel()
         {
-            int level = Mathf.Max(1, m_nview.GetZDO().GetInt(LevelKey, DefaultLevel));
+            int level = ArmorLevel;
             if (level == m_level)
             {
                 return;
