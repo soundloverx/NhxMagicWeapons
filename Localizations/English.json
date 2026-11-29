@@ -118,5 +118,6 @@
   "se_nhx_radiance": "Radiance",
   "se_nhx_radiance_tooltip": "Stored light flows back into you, mending your wounds.",
   "se_nhx_searing": "Searing Light",
-  "se_nhx_searing_tooltip": "The light that struck you back still burns, hotter with every blow."
+  "se_nhx_searing_tooltip": "The light that struck you back still burns, hotter with every blow.",
+  "se_nhx_lashed": "Lashed by Light"
 }

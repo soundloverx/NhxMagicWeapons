@@ -35,6 +35,9 @@ namespace NhxMagicWeapons
     // pick, 2026-11-28; Recipes); the prefabs their attacks and auras create, registered so that every game has them; the
     // status effects asked for by name; the sounds through the game's mixer (AudioRouting). All from their own bundle,
     // Plugin.Assets317 (Tools\slim_bundle.py).
+    // The Lightcaller set and the parasol are North items (the tank design's step 8, agreed with the user 2026-11-29; the
+    // doc's "Step 8: the North tier and the tank log"): the North's materials instead of Magic Supremacy's recipes, and
+    // the armor and durability of the game's own North items (CopyStats).
     internal static class PrefabItems
     {
         // Magic Supremacy's prefab, and the item made from it here: its name, and its localization key's last part
@@ -44,6 +47,8 @@ namespace NhxMagicWeapons
         private struct Item
         {
             internal string Prefab, Name, Key, Set, BackLook;
+            // For a North item, the game's item whose armor, durability and max level it takes (CopyStats)
+            internal string StatsFrom;
             internal RequirementConfig[] Requirements;
         }
 
@@ -72,50 +77,76 @@ namespace NhxMagicWeapons
         private const string LightcallerAura = "aura_lightcaller_set_DO";
 
         // Crafted at the Galdr Table with no extension, upgraded there up to Magic Supremacy's level 4 (one more station
-        // level for each: 2, 3 and 4). Magic Supremacy crafts them at its own table (the Magic Weaver, levels 2 to 4)
+        // level for each: 2, 3 and 4). Magic Supremacy crafts them at its own table (the Magic Weaver, levels 2 to 4).
+        // The North items as low as their max level allows, so that their last upgrade needs the whole table (StationFor)
         private const int StationLevel = 1;
+        private const string GaldrTable = "$piece_magetable";
+        // Its top level, as the game has it (GaldrTableTop): 5 with its four extensions, the North's Standing Loom the
+        // fourth
+        private static int s_galdrTableTop = 1;
 
         // Magic Supremacy's recipes (3.1.7), without its own materials (light, storm and blood spirits, bronze fittings):
-        // each requirement's amount for crafting, then for each upgrade
+        // each requirement's amount for crafting, then for each upgrade (which the game multiplies as the level goes up:
+        // 1, 2, 4 and 4.5 times for levels 2 to 5, Piece.Requirement.GetAmount). An amount of 0 for crafting: upgrades only
         private static readonly Item[] Items =
         {
-            // The Lightcaller set (Mistlands in Magic Supremacy), and its set bonus SE_LightcallerArmor_DO
+            // The Lightcaller set, and its set bonus SE_LightcallerArmor_DO: a North set (Mistlands in Magic Supremacy),
+            // with the armor and durability of the Protector's pieces (the user, 2026-11-29: "on par with the Protector
+            // armor set that drops in the North in terms of armor and durability"), and the Cape of the Caller's for the
+            // cape, the Protector having none. Of the North's materials (the user's list, 2026-11-29; the amounts are
+            // first guesses): Moose Hide the body of each piece, Seal Pelt (SealHide) the warm lining, Moose Sinew the
+            // thread, Bloodgold (Gold) the gold trim, Frostcore the magic core, Liquid Frost (FrozenFuel) hardening each
+            // upgrade, as the game's North casts are "hardened with frost"
             new Item
             {
                 Prefab = "ArmorLightcallerHelmet_DO", Name = "NhxLightcallerHood", Key = "lightcaller_hood", Set = "lightcaller",
+                StatsFrom = "HelmetDNHeavy",
                 Requirements = new[]
                 {
-                    new RequirementConfig("Eitr", 6, 3),
-                    new RequirementConfig("LinenThread", 16, 0),
-                    new RequirementConfig("Bronze", 8, 0),
+                    new RequirementConfig("MooseHide", 8, 0),
+                    new RequirementConfig("SealHide", 4, 0),
+                    new RequirementConfig("Gold", 6, 2),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
                 },
             },
             new Item
             {
                 Prefab = "ArmorLightcallerChest_DO", Name = "NhxLightcallerVestments", Key = "lightcaller_vestments", Set = "lightcaller",
+                StatsFrom = "ArmorDeepNorthHeavyChest",
                 Requirements = new[]
                 {
-                    new RequirementConfig("Eitr", 6, 3),
-                    new RequirementConfig("LinenThread", 20, 0),
+                    new RequirementConfig("MooseHide", 12, 0),
+                    new RequirementConfig("SealHide", 6, 0),
+                    new RequirementConfig("MooseSinew", 8, 0),
+                    new RequirementConfig("Gold", 10, 3),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
                 },
             },
             new Item
             {
                 Prefab = "ArmorLightcallerLegs_DO", Name = "NhxLightcallerLegwraps", Key = "lightcaller_legwraps", Set = "lightcaller",
+                StatsFrom = "ArmorDeepNorthHeavylegs",
                 Requirements = new[]
                 {
-                    new RequirementConfig("Eitr", 6, 3),
-                    new RequirementConfig("LinenThread", 20, 0),
+                    new RequirementConfig("MooseHide", 10, 0),
+                    new RequirementConfig("MooseSinew", 6, 0),
+                    new RequirementConfig("Gold", 8, 2),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
                 },
             },
             new Item
             {
                 Prefab = "ArmorLightcallerCape_DO", Name = "NhxLightcallerCape", Key = "lightcaller_cape", Set = "lightcaller",
+                StatsFrom = "CapeDeepNorthMage",
                 Requirements = new[]
                 {
-                    new RequirementConfig("Eitr", 6, 3),
-                    new RequirementConfig("LinenThread", 24, 0),
-                    new RequirementConfig("BlackCore", 2, 0),
+                    new RequirementConfig("SealHide", 8, 0),
+                    new RequirementConfig("MooseSinew", 6, 0),
+                    new RequirementConfig("FrostCore", 2, 0),
+                    new RequirementConfig("FrozenFuel", 4, 2),
                 },
             },
             // The Bloodcaller set (Deep North in Magic Supremacy), and its set bonus SE_BloodcallerArmor_DO
@@ -195,16 +226,23 @@ namespace NhxMagicWeapons
             },
             // The Springbloom Parasol: a shield on you and allies within 7 m (Elemental Magic), and its secondary attack's
             // buff (carry weight, speed, jump, slower falls). Closed on the back (the user, 2026-11-28: "an umbrella that
-            // is always open. Do you see a way of closing it when sheathing the weapon?"; Tools\fold_parasol.py)
+            // is always open. Do you see a way of closing it when sheathing the weapon?"; Tools\fold_parasol.py). With
+            // the Lightcaller set, the tank's weapon (ParasolChannel). A North weapon like the set (the user, 2026-11-29:
+            // "The parasol will also become a North weapon, also craftable at the Galdr Table"), with the durability of
+            // Northern Vengeance, the game's North staff: the Barka's Frozen Branch (the user's pick, over its trophy), Timberwood
+            // (Frostwood) for its shaft, Bloodgold, Frostcore, and Liquid Frost for upgrades
             new Item
             {
                 Prefab = "StaffWindcallerBuff_DO", Name = "NhxSpringbloomParasol", Key = "springbloomparasol",
                 BackLook = "parasol_closed",
+                StatsFrom = "StaffFrostOrbs",
                 Requirements = new[]
                 {
-                    new RequirementConfig("TrophyGjall", 1, 0),
-                    new RequirementConfig("Eitr", 16, 8),
-                    new RequirementConfig("YggdrasilWood", 20, 0),
+                    new RequirementConfig("BarkaBranch", 1, 0),
+                    new RequirementConfig("Frostwood", 20, 0),
+                    new RequirementConfig("Gold", 8, 4),
+                    new RequirementConfig("FrostCore", 2, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
                 },
             },
         };
@@ -213,6 +251,7 @@ namespace NhxMagicWeapons
 
         internal static void Add()
         {
+            s_galdrTableTop = GaldrTableTop();
             AddFixes();
             AddPrefabs();
             AddNamedEffects();
@@ -335,14 +374,76 @@ namespace NhxMagicWeapons
                 LightcallerCapeGlow.Add(prefab);
             }
             AudioRouting.Add(prefab);
+            int stationLevel = StationLevel;
+            if (item.StatsFrom != null && CopyStats(item, shared))
+            {
+                stationLevel = StationFor(shared.m_maxQuality);
+                Plugin.Log.LogInfo($"{item.Name} as {item.StatsFrom}: armor {shared.m_armor} (+{shared.m_armorPerLevel} a level), durability {shared.m_maxDurability} (+{shared.m_durabilityPerLevel} a level), up to level {shared.m_maxQuality}; crafted at Galdr Table level {stationLevel} of {s_galdrTableTop}.");
+                TankLog.Stats(item.Name, item.StatsFrom, shared, stationLevel);
+            }
+            foreach (RequirementConfig requirement in item.Requirements)
+            {
+                if (!PrefabManager.Cache.GetPrefab<ItemDrop>(requirement.Item))
+                {
+                    Plugin.Log.LogWarning($"{item.Name}'s recipe asks for {requirement.Item}, which the game doesn't have: it's left out.");
+                }
+            }
 
             ItemManager.Instance.AddItem(new CustomItem(prefab, false, new ItemConfig
             {
                 CraftingStation = CraftingStations.GaldrTable,
                 RepairStation = CraftingStations.GaldrTable,
-                MinStationLevel = StationLevel,
+                MinStationLevel = stationLevel,
                 Requirements = item.Requirements,
             }));
+        }
+
+        // A North item's stats, from the game's own item as the game loads, so that they match it and follow its patches:
+        // armor and durability (each with what a level adds) and the max level, so that they match at every level. Not
+        // its weight, movement penalty or set bonus (the user, 2026-11-29: "The Lightcaller set will not carry the
+        // Protector's weight and movement penalty"). Armor for armor pieces only
+        private static bool CopyStats(Item item, ItemDrop.ItemData.SharedData shared)
+        {
+            ItemDrop source = PrefabManager.Cache.GetPrefab<ItemDrop>(item.StatsFrom);
+            if (!source)
+            {
+                Plugin.Log.LogWarning($"The game has no {item.StatsFrom}: {item.Name} keeps Magic Supremacy's armor, durability and levels.");
+                return false;
+            }
+            ItemDrop.ItemData.SharedData theirs = source.m_itemData.m_shared;
+            ItemDrop.ItemData.ItemType type = shared.m_itemType;
+            if (type == ItemDrop.ItemData.ItemType.Helmet || type == ItemDrop.ItemData.ItemType.Chest
+                || type == ItemDrop.ItemData.ItemType.Legs || type == ItemDrop.ItemData.ItemType.Shoulder)
+            {
+                shared.m_armor = theirs.m_armor;
+                shared.m_armorPerLevel = theirs.m_armorPerLevel;
+            }
+            shared.m_maxDurability = theirs.m_maxDurability;
+            shared.m_durabilityPerLevel = theirs.m_durabilityPerLevel;
+            shared.m_maxQuality = theirs.m_maxQuality;
+            return true;
+        }
+
+        // The game asks one more station level for each upgrade (Recipe.GetRequiredStationLevel: the recipe's level, plus
+        // the item's level less one), so an item crafted at a level higher than this couldn't reach its max level
+        private static int StationFor(int maxQuality)
+        {
+            return Mathf.Clamp(s_galdrTableTop + 1 - maxQuality, 1, s_galdrTableTop);
+        }
+
+        // 1, and one for each of the game's extensions to the Galdr Table (piece_magetable_ext, then ext2 and on)
+        private static int GaldrTableTop()
+        {
+            int level = 1;
+            for (int i = 1; i <= 9; i++)
+            {
+                StationExtension extension = PrefabManager.Cache.GetPrefab<StationExtension>(i == 1 ? "piece_magetable_ext" : "piece_magetable_ext" + i);
+                if (extension && extension.m_craftingStation && extension.m_craftingStation.m_name == GaldrTable)
+                {
+                    level++;
+                }
+            }
+            return level;
         }
 
         // A look of its own on the back: the game shows an item's child attach_back there, if it has one, instead of its

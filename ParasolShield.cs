@@ -26,7 +26,13 @@ namespace NhxMagicWeapons
     // - No healing of any kind: regen, food, meads, the set's aura, other players' heals. Every heal reaches the player
     //   through Character.RPC_Heal on their game; while channelling it heals nothing, so a heal over time's ticks then go
     //   to waste, and those after the channel heal again.
-    // The eitr spent here fills Stored Light (ParasolChannel.AddLight; the design's step 4).
+    // - Armor wears by what reaches the player's health (the design's step 8, agreed with the user 2026-11-29: "the armor
+    //   pieces now have decent durability, but the gameplay focuses on actually getting hit, which means they will break
+    //   extremely fast"). The game wears one random piece by each hit's damage after armor (Player.DamageArmorDurability,
+    //   in RPC_Damage before ApplyDamage), so before the cut: while channelling, ten times what the player's health takes.
+    //   Then only ArmorWear of it, a value of its own to tune apart from the cut. Outside the channel, the game's own wear.
+    // The eitr spent here fills Stored Light (ParasolChannel.AddLight; the design's step 4). What happens here goes to
+    // the tank log too (TankLog).
     [HarmonyPatch]
     internal static class ParasolShield
     {
@@ -34,6 +40,8 @@ namespace NhxMagicWeapons
         private const float DamageTaken = 0.1f;
         // The share of the whole hit sent back
         private const float Reflected = 0.5f;
+        // The share of the game's armor wear a hit does while channelling
+        private const float ArmorWear = 0.1f;
         // A reflected hit's mark: its skill raise, which nothing else sets to this (sent with the hit, HitData.Serialize;
         // a hit for no skill raises none)
         internal const float ReflectedMark = -7.25f;
@@ -83,11 +91,9 @@ namespace NhxMagicWeapons
             {
                 if (!hit.m_skillRaiseAmount.Equals(ReflectedMark))
                 {
-                    s_reflections.Add(new Reflection
-                    {
-                        m_attacker = attacker,
-                        m_damage = (hit == s_incoming ? s_incomingWhole : hit.GetTotalDamage()) * Reflected,
-                    });
+                    float back = (hit == s_incoming ? s_incomingWhole : hit.GetTotalDamage()) * Reflected;
+                    s_reflections.Add(new Reflection { m_attacker = attacker, m_damage = back });
+                    TankLog.Reflected(back);
                 }
                 ParasolChannel.Flash(player);
                 // The game applies the world's damage modifier (Game.m_localDamgeTakenRate) inside ApplyDamage
@@ -112,8 +118,63 @@ namespace NhxMagicWeapons
                 return cost;
             }
             player.UseEitr(eitr);
+            TankLog.ChannelEnds("out_of_eitr_on_hit");
             player.m_currentAttack.Stop();
             return eitr;
+        }
+
+        // The local player's armor pieces, in the order the game wears them from (helmet, chest, legs, cape: TankLog's too)
+        internal static ItemDrop.ItemData ArmorPiece(Humanoid humanoid, int piece)
+        {
+            switch (piece)
+            {
+                case 0: return humanoid.m_helmetItem;
+                case 1: return humanoid.m_chestItem;
+                case 2: return humanoid.m_legItem;
+                case 3: return humanoid.m_shoulderItem;
+                default: return null;
+            }
+        }
+
+        // Each piece's durability as the game starts to wear one (on the local player's game, which wears their armor)
+        private static readonly float[] s_durability = new float[4];
+
+        [HarmonyPatch(typeof(Player), nameof(Player.DamageArmorDurability))]
+        private static class Wear
+        {
+            private static void Prefix(Player __instance, out bool __state)
+            {
+                __state = __instance == Player.m_localPlayer;
+                for (int i = 0; __state && i < s_durability.Length; i++)
+                {
+                    ItemDrop.ItemData piece = ArmorPiece(__instance, i);
+                    s_durability[i] = piece != null ? piece.m_durability : float.NaN;
+                }
+            }
+
+            private static void Postfix(Player __instance, bool __state)
+            {
+                if (!__state)
+                {
+                    return;
+                }
+                bool channelling = ParasolChannel.Channelling(__instance);
+                for (int i = 0; i < s_durability.Length; i++)
+                {
+                    ItemDrop.ItemData piece = ArmorPiece(__instance, i);
+                    float worn = piece != null ? s_durability[i] - piece.m_durability : 0f;
+                    if (!(worn > 0f))
+                    {
+                        continue;
+                    }
+                    if (channelling)
+                    {
+                        worn *= ArmorWear;
+                        piece.m_durability = s_durability[i] - worn;
+                    }
+                    TankLog.Wear(i, worn);
+                }
+            }
         }
 
         // Every frame on the local player's game (ParasolChannel): the reflections of the hits taken since
@@ -123,8 +184,6 @@ namespace NhxMagicWeapons
             {
                 return;
             }
-            // Alone, each also burns its attacker (ParasolBurn)
-            bool alone = ParasolBurn.Alone(player);
             foreach (Reflection reflection in s_reflections)
             {
                 Character attacker = reflection.m_attacker;
@@ -142,10 +201,8 @@ namespace NhxMagicWeapons
                 back.m_blockable = false;
                 back.m_dodgeable = false;
                 back.m_skillRaiseAmount = ReflectedMark;
-                if (alone)
-                {
-                    back.m_statusEffectHash = ParasolBurn.Hash;
-                }
+                // Each also burns its attacker (ParasolBurn)
+                back.m_statusEffectHash = ParasolBurn.Hash;
                 back.SetAttacker(player);
                 attacker.Damage(back);
             }

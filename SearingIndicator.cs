@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace NhxMagicWeapons
 {
-    // The solo burn's stacks on an enemy's health bar (ParasolBurn; the user, 2026-11-28: "would it be possible to show
+    // The burn's stacks on an enemy's health bar (ParasolBurn; the user, 2026-11-28: "would it be possible to show
     // the debuff on the enemies? something like an icon with an arrow pointing down and the number of stacks next to
     // it"): an icon just right of the bar, and the count beside it, for as long as it burns. The icon is the parasol's
     // petal buff's flower, its secondary attack before the sigils (the user, 2026-11-28, after a drawn down arrow: "Maybe
@@ -129,7 +129,7 @@ namespace NhxMagicWeapons
                 s_icon = petal ? petal.m_icon : null;
                 if (!s_icon)
                 {
-                    Plugin.Log.LogWarning($"{IconSource} has no icon in the asset bundle: the solo burn's count shows without one.");
+                    Plugin.Log.LogWarning($"{IconSource} has no icon in the asset bundle: the burn's count shows without one.");
                 }
             }
             return s_icon;

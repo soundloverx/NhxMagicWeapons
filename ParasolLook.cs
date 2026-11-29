@@ -18,7 +18,7 @@ namespace NhxMagicWeapons
         private const string Glow = "StaffWindcallerBuff_02_E_HD";
         private const string Petal = "Petal_DO";
         private const string Leaf = "pngtree-tea-leaf-png-png-image_10117348";
-        private const string Petals = "attach/equiped/VortexLeft (1)";
+        internal const string Petals = "attach/equiped/VortexLeft (1)";
         private const string Leaves = "attach/equiped/VortexLeft (2)";
 
         // Each particle's colour picked between the two; the material's tint over it, and its glow

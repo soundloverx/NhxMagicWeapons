@@ -12,8 +12,9 @@ namespace NhxMagicWeapons
     // the damage and healing its player takes, and the reflection, are ParasolShield's; its flash when hit, ParasolFlash's.
     // - Without all four Lightcaller pieces on, neither of the parasol's attacks starts and no eitr goes: a message says
     //   so instead (CheckSet).
-    // - With them, its main attack is a channel: the Staff of Frost's looping attack, held forward for as long as the
-    //   button is down, as the Wrath of Muspelheim's flamethrower is. The user picked its pose over holding a moment of
+    // - With them, holding block is a channel (on the main attack until 2026-11-29; BlockChannels): the Staff of Frost's
+    //   looping attack, held forward for as long as the button is down, as the Wrath of Muspelheim's flamethrower is. The
+    //   main attack is the tendrils (ParasolTendrils). The user picked its pose over holding a moment of
     //   the sword thrust (2026-11-28: "the parasol looks good in the staff pose"). It shoots nothing: every DrainInterval
     //   it takes its share of ChannelEitr instead (Drain), and ends when there's none left or the button is let go. At
     //   ChannelSpeed of your speed, turning freely.
@@ -65,6 +66,8 @@ namespace NhxMagicWeapons
         private static readonly int s_flashKey = "nhx_parasol_flash".GetStableHashCode();
         private static readonly int s_itemHash = ItemPrefab.GetStableHashCode();
         private static GameObject s_vortex;
+        // The channel's attack, kept out of the item's slots: block starts it (StartChannel)
+        private static Attack s_channel;
 
         // Stored Light (the design's step 4, the user, 2026-11-28: "go ahead with step 4"): at most this much, filled by the
         // eitr hits take while channelling (ParasolShield), LightPerEitr for each 1% of max eitr. Its own player's only, on
@@ -119,10 +122,12 @@ namespace NhxMagicWeapons
             channel.m_hitEffect = new EffectList();
             channel.m_hitTerrainEffect = new EffectList();
             Attack shield = shared.m_attack;
-            shared.m_attack = channel;
+            s_channel = channel;
+            // The main attack: the tendrils (without them, the channel's there and the button does nothing)
+            shared.m_attack = ParasolTendrils.Create() ?? channel;
             // The secondary attack: the sigils, cast as the shield was
             ParasolSigils.Add(shared, shield);
-            // What reflected hits burn with when the player is alone
+            // What reflected hits burn with
             ParasolBurn.Add();
             // The game would charge the sigils' cast the channel's eitr (Staves\AttackEitr): its own, none
             Staves.AttackEitr.Add(shared);
@@ -175,7 +180,128 @@ namespace NhxMagicWeapons
             return false;
         }
 
-        private static float Light(Player player)
+        // Block, held, is the channel (the design's step 9; the user, 2026-11-29: "Let's start with replacing the block with
+        // the channel"), so the main attack is free for the tendrils. With the set and the parasol in hand, the local
+        // player's controls are changed before the game reads them. The game never sees the main attack's button: it goes
+        // to the tendrils' charge (ParasolTendrils.Controls), which asks for the main attack as it's released. Held block
+        // asks for the main attack's hold instead, and StartChannel puts the channel in that slot while the game starts
+        // it; the game ends a looping attack when its button's hold goes, so the channel's hold is block's. The game's
+        // block and parry never start, and block gives way to a charge (its light back). Block + jump, the game's dodge
+        // (block + dodge on a gamepad's other layout), still dodges: block goes through that frame and the hold doesn't,
+        // so the game ends the channel and its queued dodge comes as the channel is over, as after letting go. Then block
+        // does nothing more until it's let go, or the channel would start again before the dodge
+        private static bool s_dodged;
+        private static bool s_wantChannel;
+
+        internal static bool TankMode(Player player)
+        {
+            ItemDrop.ItemData weapon = player ? player.GetCurrentWeapon() : null;
+            return weapon != null && weapon.m_shared.m_name == ItemName && HasSet(player);
+        }
+
+        [HarmonyPrefix, HarmonyPatch(typeof(Player), nameof(Player.SetControls))]
+        private static void BlockChannels(Player __instance, ref bool attack, ref bool attackHold, ref bool block, ref bool blockHold, bool jump, bool dodge)
+        {
+            if (__instance != Player.m_localPlayer)
+            {
+                return;
+            }
+            s_wantChannel = false;
+            if (!TankMode(__instance))
+            {
+                s_dodged = false;
+                ParasolTendrils.Cancel(__instance);
+                return;
+            }
+            bool press = attack;
+            bool hold = attackHold;
+            attack = false;
+            attackHold = false;
+            if (!blockHold)
+            {
+                s_dodged = false;
+                block = false;
+                attack = ParasolTendrils.Controls(__instance, press, hold);
+                return;
+            }
+            ParasolTendrils.Cancel(__instance);
+            if (!s_dodged)
+            {
+                // As SetControls tells a dodge from a jump
+                bool classic = (int)ZInput.InputLayout == 0 || !ZInput.IsGamepadActive();
+                if (classic ? jump : dodge && ZInput.IsNonClassicFunctionality())
+                {
+                    s_dodged = true;
+                    if (Channelling(__instance))
+                    {
+                        TankLog.ChannelEnds("dodge");
+                    }
+                    return;
+                }
+                attackHold = true;
+                s_wantChannel = true;
+            }
+            block = false;
+            blockHold = false;
+        }
+
+        // The channel, asked for by block: for as long as the game starts the main attack, its slot holds the channel. The
+        // item's shared data is every parasol's, so the tendrils go back as soon as that's over
+        [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+        private static class StartChannel
+        {
+            private static ItemDrop.ItemData.SharedData s_swapped;
+            private static Attack s_swappedOut;
+
+            private static void Prefix(Humanoid __instance, bool secondaryAttack)
+            {
+                if (!s_wantChannel || secondaryAttack || s_channel == null || __instance != Player.m_localPlayer)
+                {
+                    return;
+                }
+                ItemDrop.ItemData weapon = __instance.GetCurrentWeapon();
+                if (weapon == null || weapon.m_shared.m_name != ItemName || weapon.m_shared.m_attack == s_channel)
+                {
+                    return;
+                }
+                s_swapped = weapon.m_shared;
+                s_swappedOut = s_swapped.m_attack;
+                s_swapped.m_attack = s_channel;
+            }
+
+            private static void Finalizer()
+            {
+                if (s_swapped != null)
+                {
+                    s_swapped.m_attack = s_swappedOut;
+                    s_swapped = null;
+                    s_swappedOut = null;
+                }
+            }
+        }
+
+        // Stored Light taken by the tendrils' charge, and given back when it isn't cast
+        internal static bool TakeLight(Player player, float light)
+        {
+            ParasolChannel channel = player ? player.GetComponent<ParasolChannel>() : null;
+            if (!channel || channel.m_light + 0.0001f < light)
+            {
+                return false;
+            }
+            channel.m_light = Mathf.Max(0f, channel.m_light - light);
+            return true;
+        }
+
+        internal static void GiveLight(Player player, float light)
+        {
+            ParasolChannel channel = player ? player.GetComponent<ParasolChannel>() : null;
+            if (channel && light > 0f)
+            {
+                channel.m_light = Mathf.Min(MaxLight, channel.m_light + light);
+            }
+        }
+
+        internal static float Light(Player player)
         {
             ParasolChannel channel = player.GetComponent<ParasolChannel>();
             return channel ? channel.m_light : 0f;
@@ -201,7 +327,7 @@ namespace NhxMagicWeapons
             return nview && nview.IsValid() && nview.GetZDO().GetBool(s_channelKey);
         }
 
-        private static bool HasSet(Humanoid humanoid)
+        internal static bool HasSet(Humanoid humanoid)
         {
             return IsPiece(humanoid.m_helmetItem) && IsPiece(humanoid.m_chestItem) && IsPiece(humanoid.m_legItem) && IsPiece(humanoid.m_shoulderItem);
         }
@@ -225,6 +351,7 @@ namespace NhxMagicWeapons
             {
                 if (!__instance.m_character.HaveEitr(eitr))
                 {
+                    TankLog.ChannelEnds("out_of_eitr");
                     __instance.Stop();
                     return false;
                 }
@@ -302,6 +429,7 @@ namespace NhxMagicWeapons
                 if (m_player == Player.m_localPlayer)
                 {
                     ParasolShield.FlushReflections(m_player);
+                    ParasolTendrils.UpdateLocal(m_player, Time.deltaTime);
                 }
             }
             else

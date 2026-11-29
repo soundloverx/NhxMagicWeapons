@@ -4,19 +4,17 @@ using UnityEngine;
 
 namespace NhxMagicWeapons
 {
-    // The solo burn (the Lightcaller tank design's step 7, the user, 2026-11-28: "go ahead with step 7"; the doc's "Solo
-    // burn"): so that a strong enemy doesn't take forever alone. A reflected hit (ParasolShield) sent while no other
-    // living player is within AloneWithin of the channelling player also adds a stack of burn to its attacker:
-    // DamagePerStack a second each, as untyped damage, counted as the player's; at most MaxStacks; every stack burning for
-    // Lifetime from the last hit, which each new hit starts over. Stacks already burning go on when someone comes near;
-    // only new ones wait until the player is alone again. No look of its own for now (the doc: "The game already has
-    // plenty of flames on screen").
+    // The burn, Searing Light (the Lightcaller tank design's step 7, the user, 2026-11-28: "go ahead with step 7"; the
+    // doc's "Solo burn"): so that a strong enemy doesn't take forever. Every reflected hit (ParasolShield) also adds a
+    // stack of burn to its attacker: DamagePerStack a second each, as untyped damage, counted as the player's; at most
+    // MaxStacks; every stack burning for Lifetime from the last hit, which each new hit starts over. Until 2026-11-29 only
+    // while no other living player was within 60 m (the user: "remove the solo-only restriction. The burn is always
+    // applied"). No look of its own for now (the doc: "The game already has plenty of flames on screen").
     // It rides on the reflected hit as the hit's status effect (HitData.m_statusEffectHash), as the game's own weapons
     // put theirs: the game owning the attacker adds it, or starts it over (Character.RPC_Damage, SEMan), and tells it
     // who did it (StatusEffect.SetAttacker). So the twins, who refuse that hit (Bosses\TwinsRules), never burn from it
     internal static class ParasolBurn
     {
-        private const float AloneWithin = 60f;
         private const float DamagePerStack = 10f;
         private const int MaxStacks = 10;
         private const float Lifetime = 15f;
@@ -33,20 +31,6 @@ namespace NhxMagicWeapons
             burn.m_damagePerStack = DamagePerStack;
             burn.m_maxStacks = MaxStacks;
             ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(burn, false));
-        }
-
-        // On the channelling player's game, as a reflected hit is sent: no other living player near
-        internal static bool Alone(Player player)
-        {
-            Vector3 here = player.transform.position;
-            foreach (Player other in Player.GetAllPlayers())
-            {
-                if (other && other != player && !other.IsDead() && Vector3.Distance(other.transform.position, here) <= AloneWithin)
-                {
-                    return false;
-                }
-            }
-            return true;
         }
     }
 
@@ -66,6 +50,8 @@ namespace NhxMagicWeapons
 
         private const float TickInterval = 1f;
         private int m_stacks;
+
+        internal int Stacks => m_stacks;
         private float m_tick;
         private ZDOID m_attacker = ZDOID.None;
 
@@ -131,7 +117,15 @@ namespace NhxMagicWeapons
             hit.m_dodgeable = false;
             hit.m_skillRaiseAmount = ParasolShield.ReflectedMark;
             hit.m_attacker = m_attacker;
-            m_character.Damage(hit);
+            TankLog.BurnTick = true;
+            try
+            {
+                m_character.Damage(hit);
+            }
+            finally
+            {
+                TankLog.BurnTick = false;
+            }
         }
     }
 }

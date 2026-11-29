@@ -187,6 +187,7 @@ namespace NhxMagicWeapons
                 return;
             }
             int bolts = ParasolChannel.SpendSegments(player, SegmentLight);
+            TankLog.Cast(player, bolts, bolts * SegmentLight);
             if (bolts <= 0 || !s_bolt || !s_sigil)
             {
                 return;
@@ -287,11 +288,24 @@ namespace NhxMagicWeapons
         {
             if (!ParasolChannel.IsChannelling(player))
             {
-                player.Heal(m_heal);
+                // Named for the tank log, when the sigil's game is the player's
+                TankLog.HealSource = "sigil";
+                try
+                {
+                    player.Heal(m_heal);
+                }
+                finally
+                {
+                    TankLog.HealSource = null;
+                }
                 if (m_nview.GetZDO().GetBool(s_fullKey))
                 {
                     player.GetSEMan().AddStatusEffect(m_radiance, resetTime: true);
                 }
+            }
+            else
+            {
+                TankLog.SigilWasted(player, m_heal);
             }
             if (m_flash)
             {

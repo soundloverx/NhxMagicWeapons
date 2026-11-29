@@ -21,7 +21,7 @@ namespace NhxMagicWeapons
     {
         internal const string PluginGuid = "NhxMagicWeapons";
         private const string PluginName = "NhxMagicWeapons";
-        private const string PluginVersion = "3.0.0";
+        internal const string PluginVersion = "3.0.0";
 
         // What the mod uses of Magic Supremacy 3.1.5's asset bundle (Tools\slim_bundle.py), embedded in the DLL
         private const string BundleResource = "nhx_magic_weapons";
@@ -38,6 +38,9 @@ namespace NhxMagicWeapons
         // The twins' movement in the log (Bosses\TwinsMoveLog), apart from the fight log and off unless asked for (the
         // user, 2026-11-22: "it should be easy to turn off because I imagine the log spam")
         internal static ConfigEntry<bool> TwinsMoveLog { get; private set; }
+        // The Lightcaller tank's fights in a CSV file of their own (TankLog; the tank design's step 8, the user, 2026-11-29),
+        // off unless asked for
+        internal static ConfigEntry<bool> TankLogEnabled { get; private set; }
 
         // Unity reads the bundles from them as their assets are loaded, so they stay open for as long as the game runs
         private static Stream s_bundleStream;
@@ -50,6 +53,8 @@ namespace NhxMagicWeapons
                 "Write how the Stormcaller and Firecaller move to BepInEx's LogOutput.log, a line for each every second on the game that runs them: where they are, how far from their target and whether they gain on them, their speed and heading, what holds them, and what their AI told them to do. Apart from the fight log, and much more of it. For testing.");
             TwinsFightLog = Config.Bind("Debug", "Twins fight log", false,
                 "Write the Stormcaller and Firecaller fight to BepInEx's LogOutput.log: every hit on the twins and on your character near them (from whom, with what, resistances, damage taken), and the fight's events (targets, voice lines, deaths, raises, holds, swaps, stacks, Stormstruck and Flamestruck), with a summary when you leave the fight. For testing and balancing.");
+            TankLogEnabled = Config.Bind("Debug", "Tank log", false,
+                "Write the Lightcaller tank's fights to BepInEx\\config\\NhxMagicWeapons.tank_log.csv, a row for each event while you wear the full Lightcaller set: hits on you (from whom, as sent, after armor, health and eitr taken, light gained, reflected, armor worn), reflections and burn ticks on enemies, heals (from what, and how much was wasted), channels, casts, kills and deaths, with a summary after each fight. Added to across launches. For testing and balancing.");
 
             s_bundleStream = typeof(Plugin).Assembly.GetManifestResourceStream(BundleResource);
             Assets = s_bundleStream != null ? AssetBundle.LoadFromStream(s_bundleStream) : null;
@@ -93,6 +98,7 @@ namespace NhxMagicWeapons
             Bosses.TwinsVoices.Update();
             Bosses.TwinsLog.Update(Time.deltaTime);
             Bosses.TwinsMoveLog.Update(Time.deltaTime);
+            TankLog.Update();
         }
 
         // The weapons copy settings and effects from the game's own, which are only there once the main menu loads, and the
