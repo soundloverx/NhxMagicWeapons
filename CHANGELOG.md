@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.0.0
+- Added the Lightcaller set and the Springbloom Parasol weapon for a mage tank build in the Deep North
+
 ## v2.1.0
 - Tighter tuning of the twin bosses.
 
