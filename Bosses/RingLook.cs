@@ -52,6 +52,8 @@ namespace NhxMagicWeapons.Bosses
         private GameObject m_root;
         private MeshRenderer m_band;
         private MeshRenderer m_veil;
+        // This altar's material, the band's, the veil's and the arcs' (Build), freed with it (OnDestroy)
+        private Material m_material;
         private LineRenderer[] m_arcs;
         private Vector3[] m_points;
         private MaterialPropertyBlock m_block;
@@ -116,6 +118,10 @@ namespace NhxMagicWeapons.Bosses
                 Destroy(m_band.GetComponent<MeshFilter>().sharedMesh);
                 Destroy(m_veil.GetComponent<MeshFilter>().sharedMesh);
             }
+            if (m_material)
+            {
+                Destroy(m_material);
+            }
         }
 
         // A stone's color, storm and fire in turn, as the altar builds them
@@ -141,6 +147,7 @@ namespace NhxMagicWeapons.Bosses
             }
             Material material = LineMaterials.Additive(Wrath.Look ? Wrath.Look.m_glowMaterial : null);
             material.mainTexture = s_soft;
+            m_material = material;
 
             // The band lies across the ring's line, the texture's width over its own; the veil stands on the line, the
             // texture's upper half over its height, so it's brightest at the ground

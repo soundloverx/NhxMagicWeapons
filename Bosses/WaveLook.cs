@@ -79,6 +79,9 @@ namespace NhxMagicWeapons.Bosses
         private RingLook m_ring;
         private LineRenderer m_band;
         private MeshRenderer m_veil;
+        // This altar's own materials, the band's and the veil's (Build), freed with it (OnDestroy)
+        private Material m_bandMaterial;
+        private Material m_veilMaterial;
         private Vector3[] m_points;
 
         private void Start()
@@ -118,6 +121,15 @@ namespace NhxMagicWeapons.Bosses
         private void OnDestroy()
         {
             Rest();
+            // The veil's mesh is every altar's, and stays
+            if (m_bandMaterial)
+            {
+                Destroy(m_bandMaterial);
+            }
+            if (m_veilMaterial)
+            {
+                Destroy(m_veilMaterial);
+            }
         }
 
         // The altar's parts it lights, as TwinsAltars builds them: the dais's rune rings ("rune") and the twins' crystals'
@@ -183,6 +195,7 @@ namespace NhxMagicWeapons.Bosses
             m_band.widthMultiplier = BandWidth;
             m_band.textureMode = LineTextureMode.Stretch;
             m_band.sharedMaterial = material;
+            m_bandMaterial = material;
             m_band.shadowCastingMode = ShadowCastingMode.Off;
             m_band.receiveShadows = false;
             m_points = new Vector3[Points];
@@ -201,6 +214,7 @@ namespace NhxMagicWeapons.Bosses
             m_veil = veil.AddComponent<MeshRenderer>();
             Material veilMaterial = new Material(material);
             m_veil.sharedMaterial = veilMaterial;
+            m_veilMaterial = veilMaterial;
             m_veil.shadowCastingMode = ShadowCastingMode.Off;
             m_veil.receiveShadows = false;
             veil.SetActive(false);
