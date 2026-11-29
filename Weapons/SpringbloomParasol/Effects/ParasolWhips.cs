@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using NhxMagicWeapons.Staves;
+using NhxMagicWeapons.Weapons;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 {
     // The tendrils' look: whips of light with petals (the Lightcaller tank design's "The look: whips of light"; the user,
     // 2026-11-29: "Is it possible to create a whip-like effect with light tendrils with petals on them? similar to the

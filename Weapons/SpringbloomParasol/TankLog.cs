@@ -8,7 +8,7 @@ using BepInEx;
 using HarmonyLib;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // The tank log, to tune the Lightcaller tank from what happens in fights rather than from guesses (the design's step 8,
     // the user, 2026-11-29: "Implement logging to track the player's health, eitr, stored light and the enemy's name,
@@ -16,7 +16,8 @@ namespace NhxMagicWeapons
     // the doc's "The tank log"). Off unless the config's "Tank log" is on. A CSV file next to the config
     // (BepInEx\config\NhxMagicWeapons.tank_log.csv), added to across launches, a row for each event:
     // - session (the log opening), spawn (each time the local player appears: skill, levels), stats (at load, the
-    //   Lightcaller set's and the parasol's armor, durability and levels: Armor\LightcallerArmor, through PrefabItems)
+    //   Lightcaller set's and the parasol's armor, durability and levels: Armor\Lightcaller\LightcallerArmor and
+    //   ParasolLevels, as LightcallerArmor.Add and Parasol.Add make them)
     // - hit: a hit on the local player wearing the full set, from whom, as sent (raw: fire, poison and spirit in it, which
     //   the game then deals over time), after their armor and resistances (after_armor: without those), what it took from
     //   their health (taken), eitr (eitr_paid), the light it gave, what it sent back (reflected), and the armor piece it
@@ -246,7 +247,7 @@ namespace NhxMagicWeapons
                 + $";elemental_magic={Num(player.GetSkillLevel(Skills.SkillType.ElementalMagic))};world_damage_taken={Num(Game.m_localDamgeTakenRate)}";
         }
 
-        // At load (PrefabItems): a North item's armor, durability and levels (Armor\LightcallerArmor)
+        // At load (LightcallerArmor.Add, Parasol.Add): a North item's armor, durability and levels
         internal static void Stats(string item, ItemDrop.ItemData.SharedData shared, int stationLevel)
         {
             Write(new Row("stats")

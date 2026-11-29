@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // Materials and textures for the lines staves draw their spells with (LineRenderers): particle shaders, which the
     // lines' colors tint, and white textures giving their opacity

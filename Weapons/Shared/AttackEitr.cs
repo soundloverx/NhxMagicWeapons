@@ -1,7 +1,7 @@
 using HarmonyLib;
 using System.Collections.Generic;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // The game charges every attack of a weapon its primary attack's eitr (Attack.GetAttackEitr reads the item's
     // m_shared.m_attack), so a staff's secondary attack costs what its primary does. Magic Supremacy patches the same for

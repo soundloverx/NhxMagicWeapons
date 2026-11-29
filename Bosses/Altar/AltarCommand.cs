@@ -2,7 +2,7 @@ using Jotunn.Entities;
 using NhxMagicWeapons.Bosses;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Bosses
 {
     // A cheat for the twins' altars (needs devcommands; place and generate are done by the server, for an admin):
     //   nhx_altar place [force] an altar where you stand, facing you (TwinsAltars.Place: not in a zone with another
@@ -19,13 +19,10 @@ namespace NhxMagicWeapons
     //   nhx_altar list         every altar, nearest you first: standing and on the game's list of locations, standing
     //                          but not on it (listed again if its zone is free), or on it with nothing standing
     //                          (TwinsAltars.EnsureListed)
-    //   nhx_altar showroom     the options for the altar, the arena's ring stones and the items, laid out ahead of you
-    //                          (Bosses\Showroom: looks only, on this game)
-    //   nhx_altar clear        removes them
     internal class AltarCommand : ConsoleCommand
     {
         public override string Name => "nhx_altar";
-        public override string Help => "place [force]|generate [n]|remove|clean|list|showroom|clear - the twins' altars";
+        public override string Help => "place [force]|generate [n]|remove|clean|list - the twins' altars";
         public override bool IsCheat => true;
 
         public override void Run(string[] args, Terminal context)
@@ -69,16 +66,6 @@ namespace NhxMagicWeapons
                     int count = args.Length > 1 && int.TryParse(args[1], out int n) ? n : 0;
                     TwinsAltars.RequestGenerate(count);
                     context?.AddString("Asked the server for the altars (it says where when done).");
-                    break;
-                case "showroom":
-                    if (player)
-                    {
-                        context?.AddString(Showroom.Build(player));
-                    }
-                    break;
-                case "clear":
-                    Showroom.Clear();
-                    context?.AddString("The showroom is gone.");
                     break;
                 default:
                     context?.AddString($"Usage: {Name} {Help}");

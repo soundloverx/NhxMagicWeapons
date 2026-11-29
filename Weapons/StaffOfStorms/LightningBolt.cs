@@ -1,8 +1,8 @@
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // The staff's lightning bolt. Instead of flying like the game's projectiles, it hits the first thing in line at once,
     // up to its range, and every game draws jagged lightning from the caster's staff to that point for a moment: one thin
@@ -184,8 +184,8 @@ namespace NhxMagicWeapons.Staves.StaffOfStorms
         // Stored for every game to draw
         private void Chain(Character owner, Character struck, HitData hitData, int level, bool roll = true)
         {
-            // Nothing chains from a twin the staff can't hurt (Bosses\TwinsRules.Immune): it shields its twin
-            if (Bosses.TwinsRules.Immune(owner, struck))
+            // Nothing chains from a twin the staff can't hurt (StaffHits.Immune): it shields its twin
+            if (StaffHits.Immune(owner, struck))
             {
                 return;
             }

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.StaffOfStorms;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Storms = NhxMagicWeapons.Staves.StaffOfStorms.Staff;
+using Storms = NhxMagicWeapons.Weapons.StaffOfStorms.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {

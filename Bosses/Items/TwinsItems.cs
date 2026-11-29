@@ -11,7 +11,7 @@ namespace NhxMagicWeapons.Bosses
     // with its element's motes, its icon drawn from it (Jotunn's RenderManager):
     // - The Stormheart (the Stormcaller's, a Morgen heart in the storm's blue) and Surtr's Tear (the Firecaller's, a dragon
     //   tear in Muspelheim's orange): "4 of each per kill" (TwinsBond.Won), each piece of the matching set needing one
-    //   to be crafted (Armor\StormcallerArmor)
+    //   to be crafted (Armor\Stormcaller\StormcallerArmor)
     // - The Lodestone of the Elements (a thunder stone in both colors): "Thunder stone, Surtling core, 10 grausten, 2
     //   charcoal resin" at the Galdr Table; used from the inventory or the hotbar it pins the nearest altar on the map
     //   (as a Vegvisir: Game.DiscoverClosestLocation) and stays; offered at an altar it calls the twins and goes

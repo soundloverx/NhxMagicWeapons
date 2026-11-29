@@ -1,9 +1,10 @@
-using NhxMagicWeapons.Armor;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
 using System.Collections.Generic;
+using NhxMagicWeapons.Armor;
+using NhxMagicWeapons.Armor.Firecaller;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // The Wrath of Muspelheim's beam with the Firecaller's Regalia (its set bonus, the user's design, 2026-11-10): one
     // beam, channelled for as long as the attack is held and there's eitr, "as if there's a spider thread connecting the
@@ -291,8 +292,8 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
             {
                 GameObject hit = Projectile.FindHitObject(collider);
                 Character character = hit ? hit.GetComponent<Character>() : null;
-                // Not a twin the staff can't hurt (Bosses\TwinsRules.Immune): the thread ends on it, as on a wall
-                if (character && !character.IsDead() && !Bosses.TwinsRules.Immune(m_owner, character))
+                // Not a twin the staff can't hurt (StaffHits.Immune): the thread ends on it, as on a wall
+                if (character && !character.IsDead() && !StaffHits.Immune(m_owner, character))
                 {
                     m_target = character;
                     m_unseen = 0f;
@@ -506,7 +507,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
                     if (m_setLevelTimer <= 0f)
                     {
                         m_setLevelTimer = SetLevelInterval;
-                        m_setLevel = ArmorLegend.Level(m_caster, StormcallerArmor.FireSet);
+                        m_setLevel = ArmorLegend.Level(m_caster, FirecallerArmor.SetName);
                     }
                     if (m_setLevel >= ArmorLegend.SigilFrom && ArmorLegend.On(ArmorLegend.Ideas.Sigil))
                     {

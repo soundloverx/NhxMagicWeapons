@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using NhxMagicWeapons.Staves;
+using NhxMagicWeapons.Weapons;
 using UnityEngine;
 using UnityEngine.Rendering;
 

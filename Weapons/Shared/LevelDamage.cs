@@ -1,7 +1,7 @@
 using HarmonyLib;
 using System.Collections.Generic;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // Damage by level that the game's damage per level can't give: a damage type coming at a level, or growing faster from
     // a level on. ItemData.GetDamage is what attacks and tooltips ask (upgrade previews included)

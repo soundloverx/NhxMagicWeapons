@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // How the staff's lightning is drawn (LightningArcs), shared by its bolt and its strike: its materials and colors, and
     // its size by the staff's level. A component on an object of its own, which their prefabs refer to

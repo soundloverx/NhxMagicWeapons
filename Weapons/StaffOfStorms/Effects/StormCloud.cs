@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // The Eye of the Storm's cloud (StormEye), on every game but a dedicated server: dark puffs (Magic Supremacy's smoke
     // material: a soft grey puff, alpha blended) gathering in a wide disc high over where the storm strikes, churning

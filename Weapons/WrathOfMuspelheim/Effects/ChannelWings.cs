@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // Wings of flame, one of the Firecaller's Regalia's three showpieces (the user, 2026-11-13: "I like the subtle effects
     // of the Firecaller set, but there's nothing that really makes me say 'wow, that's so cool'", then of the three
@@ -92,8 +92,8 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
         }
 
         private Character m_wearer;
-        // The wearer's size: a player's 1, the Firecaller boss's 2 (Bosses\TwinsPhase holds them up in its second phase,
-        // growing to 2.5 as it comes: so every frame)
+        // The wearer's size: a player's 1, the Firecaller boss's 2 (Bosses\Phase2\TwinsPhase holds them up in its
+        // second phase, growing to 2.5 as it comes: so every frame)
         private float m_scale = 1f;
         private Transform m_chest;
         private BeamLook m_look;
@@ -126,7 +126,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
 
         // Called every frame the wearer's wings are up (`open`), with how much their channel's last hit still flares (1
         // at the hit). Not called, or not open: they fold. `unfold` below 1 holds them only that far open, following it
-        // steadily without their burst (a Firecaller boss's second phase coming: Bosses\TwinsPhase); back at 1, they
+        // steadily without their burst (a Firecaller boss's second phase coming: Bosses\Phase2\TwinsPhase); back at 1, they
         // burst the rest of the way
         internal static void Hold(Character wearer, bool open, float flare, float unfold = 1f)
         {

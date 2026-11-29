@@ -1,7 +1,7 @@
 using HarmonyLib;
 using System.Collections.Generic;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // Weapons whose secondary attack comes at a level: below it, middle mouse does nothing and its key hint doesn't show.
     // Patching ItemData.HaveSecondaryAttack alone, which both ask, didn't stop the attack in-game, so each place is patched

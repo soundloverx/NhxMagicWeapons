@@ -1,7 +1,7 @@
 using Jotunn.Entities;
 using Jotunn.Managers;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons
 {
     // A cheat for testing (it needs devcommands): "nhx_itemlevel <level>" sets the level of the weapon in your hands. The
     // game's spawn command stops at level 4, and the Forge of Potential takes idols and luck

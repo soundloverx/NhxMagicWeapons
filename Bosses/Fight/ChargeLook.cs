@@ -1,5 +1,5 @@
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 using UnityEngine.Rendering;
 

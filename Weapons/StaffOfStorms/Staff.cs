@@ -1,10 +1,10 @@
 using Jotunn.Configs;
 using Jotunn.Entities;
 using Jotunn.Managers;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // Staff of Storms: Magic Supremacy's Thundersurge (its Stormcaller staff) with attacks of its own. The attack casts a
     // lightning bolt that hits at once; the secondary attack (middle mouse) calls lightning down on the spot aimed at.
@@ -168,13 +168,13 @@ namespace NhxMagicWeapons.Staves.StaffOfStorms
         // How the staff's lightning is drawn, for the Stormcaller's Raiment's crackle (ArmorCrackle)
         internal static LightningLook Look { get; private set; }
         // The strike's effect from the sky and the crackle (networked), and the strike's reach around where it lands: the
-        // Stormcaller boss's too (Bosses\ElementRune)
+        // Stormcaller boss's too (Bosses\Attacks\ElementRune)
         internal static GameObject Strike { get; private set; }
         internal static GameObject Crackle { get; private set; }
-        // The storm's lighter bolts and its cloud's material: the Stormcaller boss's storm too (Bosses\TwinsStorm)
+        // The storm's lighter bolts and its cloud's material: the Stormcaller boss's storm too (Bosses\Phase2\TwinsStorm)
         internal static GameObject RainBolt { get; private set; }
         internal static Material CloudMaterial { get; private set; }
-        // The staff's icon: Static's (Bosses\ElementCharge)
+        // The staff's icon: Static's (Bosses\Fight\ElementCharge)
         internal static Sprite Icon { get; private set; }
         internal const float StrikeArea = StrikeRadius;
 
@@ -286,7 +286,7 @@ namespace NhxMagicWeapons.Staves.StaffOfStorms
             Attack heldAttack = held ? held.GetComponent<ItemDrop>().m_itemData.m_shared.m_secondaryAttack : null;
             if (heldAttack != null && eyeTick)
             {
-                StormEye.SetUp(shared, Armor.StormcallerArmor.StormSetBonus,
+                StormEye.SetUp(shared, Armor.Stormcaller.StormcallerArmor.SetBonus,
                     WrathOfMuspelheim.Staff.HeldAttack(heldAttack, eyeTick, StormEitr, StormInterval, StormDamage, StormSkillRaise));
             }
             else
@@ -294,7 +294,7 @@ namespace NhxMagicWeapons.Staves.StaffOfStorms
                 Plugin.Log.LogWarning($"{HeldPrefab} isn't in the asset bundle: no Eye of the Storm.");
             }
             LightningStep.s_staff = shared.m_name;
-            LightningStep.s_status = Armor.StormcallerArmor.StormSetBonus.GetStableHashCode();
+            LightningStep.s_status = Armor.Stormcaller.StormcallerArmor.SetBonus.GetStableHashCode();
             LightningStep.s_bolt = bolt;
             LightningStep.s_leaveEffects = new[] { crackle };
             LightningStep.s_landEffects = new[] { crackle, impact };

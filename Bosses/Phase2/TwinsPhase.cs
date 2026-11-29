@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.StaffOfStorms;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Storms = NhxMagicWeapons.Staves.StaffOfStorms.Staff;
-using Wrath = NhxMagicWeapons.Staves.WrathOfMuspelheim.Staff;
+using Storms = NhxMagicWeapons.Weapons.StaffOfStorms.Staff;
+using Wrath = NhxMagicWeapons.Weapons.WrathOfMuspelheim.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {
@@ -29,9 +29,10 @@ namespace NhxMagicWeapons.Bosses
     //   (TwinsBond), so in its second phase at once, and comes into it as above, its line going ahead of any waiting
     //   (TwinsVoices; the user: "as long as he plays his voice line again (the voice line gaining priority over anything
     //   else when the boss resurrects, but without stopping voice lines already in progress)")
-    // - The Stormcaller: its shards grow and race around it (Armor\ArmorLegendFx asks ProgressOf); every StormInterval it
-    //   calls the storm over the player it isn't hunting (TwinsStorm); and while it lives, from its burst on, players
-    //   closer than LinkRange to each other are joined by arcs of lightning that hurt both (UpdatePlayer)
+    // - The Stormcaller: its shards grow and race around it (Armor\Shared\Legend\ArmorLegendFx asks ProgressOf); every
+    //   StormInterval it calls the storm over the player it isn't hunting (TwinsStorm); and while it lives, from its
+    //   burst on, players closer than LinkRange to each other are joined by arcs of lightning that hurt both
+    //   (UpdatePlayer)
     // - The Firecaller: its wings open and stay (ChannelWings); every CometInterval it marks the player it isn't hunting
     //   with a rune and flames in its hands (CometWindup, standing), then comets through where they stood, CometPast
     //   beyond, hitting whoever is on the way, and the way burns for TrailTime, hurting whoever stands in it
@@ -165,7 +166,7 @@ namespace NhxMagicWeapons.Bosses
         // (TwinsPulse)
         internal float Grown => 1f + Growth * Mathf.SmoothStep(0f, 1f, Progress);
 
-        // How far a twin's second phase has come, 0 for anyone else (its shards: Armor\ArmorLegendFx)
+        // How far a twin's second phase has come, 0 for anyone else (its shards: Armor\Shared\Legend\ArmorLegendFx)
         internal static float ProgressOf(Character character)
         {
             return character && s_phases.TryGetValue(character, out TwinsPhase phase) && phase ? phase.Progress : 0f;

@@ -1,7 +1,7 @@
 using Jotunn.Managers;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // The effects staves create, and the Magic Supremacy effects they use
     internal static class StaffEffects

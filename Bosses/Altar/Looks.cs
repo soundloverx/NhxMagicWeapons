@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using Jotunn.Managers;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace NhxMagicWeapons.Bosses
 {
-    // What the twins' altar, its arena and the showroom are made of (Showroom, TwinsAltars): copies of the game's models
-    // as looks only, the twins' crystals, flat rune rings, lights, sparks and embers. Shared so that the altar is what the
-    // user picked in the showroom (2026-11-15: altar C, the twisted pillar bases with crystals for the arena's edge)
+    // What the twins' altar, its arena and their items are made of (TwinsAltars, TwinsItems): copies of the game's
+    // models as looks only, the twins' crystals, flat rune rings, lights, sparks and embers. The altar is what the user
+    // picked in a showroom of options (2026-11-15: altar C, the twisted pillar bases with crystals for the arena's
+    // edge; the showroom was removed on the user's word, 2026-11-30)
     internal static class Looks
     {
         internal static readonly Color Storm = new Color(0.35f, 0.6f, 1f);
@@ -103,7 +104,7 @@ namespace NhxMagicWeapons.Bosses
             return bounds;
         }
 
-        // Its materials copied, their color toward `color` and glowing with it (the showroom's items, the new items)
+        // Its materials copied, their color toward `color` and glowing with it (the twins' items)
         internal static void Tint(GameObject model, Color color, float glow)
         {
             foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
@@ -184,7 +185,7 @@ namespace NhxMagicWeapons.Bosses
             mesh.RecalculateBounds();
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-            Material material = LineMaterials.Additive(Staves.WrathOfMuspelheim.Staff.Look ? Staves.WrathOfMuspelheim.Staff.Look.m_glowMaterial : null);
+            Material material = LineMaterials.Additive(Weapons.WrathOfMuspelheim.Staff.Look ? Weapons.WrathOfMuspelheim.Staff.Look.m_glowMaterial : null);
             material.mainTexture = textures[layer];
             if (material.HasProperty("_TintColor"))
             {
@@ -214,7 +215,7 @@ namespace NhxMagicWeapons.Bosses
                 Dictionary<string, ModelParts.Part> parts = ModelParts.Load("staff_of_storms_parts", "NhxTwinsCrystal_");
                 s_crystalMesh = parts != null && parts.TryGetValue("crystal_head", out ModelParts.Part part) ? part.m_mesh : null;
             }
-            Material material = RobeCrystal(fire ? Armor.StormcallerArmor.FirePieces : Armor.StormcallerArmor.StormPieces);
+            Material material = RobeCrystal(fire ? Armor.Firecaller.FirecallerArmor.Pieces : Armor.Stormcaller.StormcallerArmor.Pieces);
             if (!s_crystalMesh || !material)
             {
                 return null;

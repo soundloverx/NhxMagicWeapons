@@ -2,7 +2,7 @@ using Jotunn.Entities;
 using Jotunn.Managers;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // The burn, Searing Light (the Lightcaller tank design's step 7, the user, 2026-11-28: "go ahead with step 7"; the
     // doc's "Solo burn"): so that a strong enemy doesn't take forever. Every reflected hit (ParasolShield) also adds a
@@ -14,7 +14,7 @@ namespace NhxMagicWeapons
     // applied"). No look of its own for now (the doc: "The game already has plenty of flames on screen").
     // It rides on the reflected hit as the hit's status effect (HitData.m_statusEffectHash), as the game's own weapons
     // put theirs: the game owning the attacker adds it, or starts it over (Character.RPC_Damage, SEMan), and tells it
-    // who did it (StatusEffect.SetAttacker). So the twins, who refuse that hit (Bosses\TwinsRules), never burn from it
+    // who did it (StatusEffect.SetAttacker). So the twins, who refuse that hit (Bosses\Fight\TwinsRules), never burn from it
     internal static class ParasolBurn
     {
         private const float DamagePerStack = 10f;

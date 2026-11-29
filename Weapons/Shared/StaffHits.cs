@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // What a staff's spells hit and how, following the game's projectiles (Projectile.OnHit, IsValidTarget, DoAOE)
     internal static class StaffHits
@@ -125,7 +125,7 @@ namespace NhxMagicWeapons.Staves
         // who don't), though a player can always anger a creature that allows it; not someone dodging
         internal static bool IsValidTarget(Character owner, Character target)
         {
-            // A creature the elements hold in the twins' arena isn't there for the staves (Bosses\TwinsStasis)
+            // A creature the elements hold in the twins' arena isn't there for the staves (Bosses\Altar\TwinsStasis)
             if (target == owner || Bosses.TwinsStasis.Held(target))
             {
                 return false;
@@ -150,11 +150,19 @@ namespace NhxMagicWeapons.Staves
         }
 
         // Whether a spell that picks its own targets may pick `target` (a chain's jumps, the Wrath's tendrils, the Eye of
-        // the Storm's bolts): a valid target, and not a twin the caster's staff can't hurt (Bosses\TwinsRules.Immune: its
-        // own element's). Only what's aimed at such a twin, or bursts beside it, strikes it, to nothing
+        // the Storm's bolts): a valid target, and not a twin the caster's staff can't hurt (Immune). Only what's aimed at
+        // such a twin, or bursts beside it, strikes it, to nothing
         internal static bool Seeks(Character owner, Character target)
         {
-            return !Bosses.TwinsRules.Immune(owner, target) && IsValidTarget(owner, target);
+            return !Immune(owner, target) && IsValidTarget(owner, target);
+        }
+
+        // Whether `target` is a twin the caster's staff can't hurt (Bosses\Fight\TwinsRules.Immune: its own element's).
+        // With IsValidTarget's stasis, the one place the weapons ask the bosses' rules about a target (the user's
+        // refactor, 2026-11-30)
+        internal static bool Immune(Character owner, Character target)
+        {
+            return Bosses.TwinsRules.Immune(owner, target);
         }
 
         // Deals the attack's hit (damage already scaled by the caster's skill, push, status effect...) to what `collider`

@@ -1,7 +1,8 @@
 using NhxMagicWeapons.Armor;
+using NhxMagicWeapons.Weapons.SpringbloomParasol;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Armor.Lightcaller
 {
     // The Lightcaller cape's glow, toned down, and bright only with its staff, as the Stormcaller and Firecaller sets'
     // are (the user, 2026-11-28: "The Lightcaller cape is very bright. [...] it should light up when holding the
@@ -18,7 +19,7 @@ namespace NhxMagicWeapons
         private const string Cloth = "attach_skin/Asksvincape";
         private const string WhiteResource = "lightcaller_cape";
         private const string ClothTexture = "ArmorLightcaller_Cp_A_HD";
-        // The set's pieces (PrefabItems)
+        // The set's pieces (LightcallerArmor)
         private static readonly string[] Set = { "NhxLightcallerHood", "NhxLightcallerVestments", "NhxLightcallerLegwraps", "NhxLightcallerCape" };
         // The user's picks (2026-11-28, tried in the game with a console command since removed: "It looks good with the
         // 0.7 and 0.1 glow intensities with and without the parasol")
@@ -26,7 +27,7 @@ namespace NhxMagicWeapons
         private const float Dim = 0.1f;
         private const float Fade = 0.5f;
 
-        // On the cape's item, as PrefabItems makes it
+        // On the cape's item, as LightcallerArmor.Add makes it
         internal static void Add(GameObject cape)
         {
             Transform cloth = cape.transform.Find(Cloth);

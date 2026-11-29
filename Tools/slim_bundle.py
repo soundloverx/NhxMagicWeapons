@@ -42,7 +42,7 @@ BUNDLES = {
             "ArmorStormcallerCape_DO",
         ],
     },
-    # From Magic Supremacy 3.1.7's bundle (2026-11-28): the Lightcaller set and the Springbloom Parasol (PrefabItems.cs),
+    # From Magic Supremacy 3.1.7's bundle (2026-11-28): the Lightcaller set and the Springbloom Parasol (Ms317Items.cs),
     # with what their attacks and set bonus spawn. The Bloodcaller set, Blood Requiem, Sanguine Concord and the Candle of
     # Vital Light were here too until 2026-11-29 (the user: "remove from the mod the assets we're not using"). 3.1.7's
     # bundle has the same internal names as 3.1.5's, and Unity can't load two bundles holding the same files, so this one

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // What the Springbloom Parasol's channel (ParasolChannel) does to the damage and healing its player takes: the Lightcaller
     // tank design's second step (the user, 2026-11-28: "go ahead with step 2"; the design doc's "The channel (main

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The staff's model by its level (made ready by StaffModel): shows the swirls in pairs and sets how fast they turn and
     // glow, the glow of the head's flame crystal, of the butt's crystal and of the shards in the collar (and their

@@ -1,5 +1,5 @@
 # Makes Assets\firecaller_regalia from Assets\magic_supremacy: the Stormcaller set's textures and icons in the Firecaller's
-# Regalia's red, which the mod puts on its red copy of the set (Armor\FirecallerColors.cs). Embedded in the DLL.
+# Regalia's red, which the mod puts on its red copy of the set (Armor\Firecaller\FirecallerColors.cs). Embedded in the DLL.
 #
 #   python Tools\recolor_armor.py Assets\magic_supremacy Assets\firecaller_regalia
 #

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -53,11 +53,11 @@ namespace NhxMagicWeapons.Armor
         private const float ShardBobPeriod = 2f;
         private const float ShardSpinSpeed = 90f;
         private const float ShardSize = 0.09f;
-        // The Stormcaller boss's second phase (Bosses\TwinsPhase; the user, 2026-11-15, of Claude's pick with "the shards
-        // as its look": "go with your pick"): its shards, already there at level 20, grow to this many times wider an
-        // orbit, bigger, and arc this much more often, as the boss grows into it (2026-11-16: over its coming, or within
-        // RageGrow seconds for a game that finds it come); then, as it has come, race round this much faster within
-        // RaceGrow seconds
+        // The Stormcaller boss's second phase (Bosses\Phase2\TwinsPhase; the user, 2026-11-15, of Claude's pick with
+        // "the shards as its look": "go with your pick"): its shards, already there at level 20, grow to this many
+        // times wider an orbit, bigger, and arc this much more often, as the boss grows into it (2026-11-16: over its
+        // coming, or within RageGrow seconds for a game that finds it come); then, as it has come, race round this much
+        // faster within RaceGrow seconds
         private const float RageGrow = 2f;
         private const float RaceGrow = 0.5f;
         private const float RageRadius = 0.8f;
@@ -217,11 +217,11 @@ namespace NhxMagicWeapons.Armor
             {
                 if (ArmorLegend.On(ArmorLegend.Ideas.Sigil) && m_level >= ArmorLegend.SigilFrom)
                 {
-                    Staves.WrathOfMuspelheim.Effects.ChannelSigil.Hold(m_wearer, 3, 0f);
+                    Weapons.WrathOfMuspelheim.Effects.ChannelSigil.Hold(m_wearer, 3, 0f);
                 }
                 if (ArmorLegend.On(ArmorLegend.Ideas.Wings) && m_level >= ArmorLegend.WingsFrom)
                 {
-                    Staves.WrathOfMuspelheim.Effects.ChannelWings.Hold(m_wearer, true, 0f);
+                    Weapons.WrathOfMuspelheim.Effects.ChannelWings.Hold(m_wearer, true, 0f);
                 }
             }
         }

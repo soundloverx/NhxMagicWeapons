@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The Sigil of Muspelheim, one of the Firecaller's Regalia's three showpieces (see ChannelWings): with the set from
     // level 10 (ArmorLegend.SigilFrom; the user: "the runes on the ground can appear at level 10"), while the beam is
@@ -98,7 +98,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
         }
 
         // Its three rings' textures (the sun star, the runes, the flame teeth; white, tinted when drawn), also for the
-        // twins' runes (Bosses\ElementRune). Null on a dedicated server
+        // twins' runes (Bosses\Attacks\ElementRune). Null on a dedicated server
         internal static Texture2D[] Textures
         {
             get

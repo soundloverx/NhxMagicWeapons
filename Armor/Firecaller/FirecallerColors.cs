@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Armor
+namespace NhxMagicWeapons.Armor.Firecaller
 {
     // The Firecaller's Regalia's red: the Stormcaller set's textures and icons recoloured by Tools\recolor_armor.py
     // (embedded in the DLL, read by RecoloredTextures), put on copies of the set's materials, and its blue glows in Firecaller's orange. Only the red

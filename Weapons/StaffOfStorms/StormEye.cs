@@ -1,9 +1,9 @@
 using HarmonyLib;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // Eye of the Storm: the Staff of Storms' secondary attack with the whole Stormcaller's Raiment on (its set bonus; the
     // user's pick, 2026-11-10). Held (the Incinerator's looping attack, CallTheStorm below), it gathers a storm cloud over

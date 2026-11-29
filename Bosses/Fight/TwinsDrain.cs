@@ -24,8 +24,7 @@ namespace NhxMagicWeapons.Bosses
     //   stagger. In god mode the game keeps them at 1 (Character.ApplyDamage)
     // - Both staves in play again (a swap), a twin down, a partner dead: the tether goes. The next time starts at
     //   FirstShare again, after a fresh Grace
-    // The twins can still be hurt meanwhile: sharing is a short, costly choice. To see it alone, nhx_boss drain gives the
-    // player a stand-in partner on the staff in their hand (StandIn), seen by this rule only; drawing the other ends it
+    // The twins can still be hurt meanwhile: sharing is a short, costly choice
     internal static class TwinsDrain
     {
         private const float Grace = 2f;
@@ -47,8 +46,6 @@ namespace NhxMagicWeapons.Bosses
         private static float s_hitTimer;
         private static float s_tetheredAt;
         private static float s_largest;
-        // nhx_boss drain's stand-in partner: the staff it holds (None: no stand-in)
-        private static Element s_standIn;
         // A twin just risen, whose second phase the rule waits for, and since when
         private static Element s_risen;
         private static float s_risenAt;
@@ -61,11 +58,6 @@ namespace NhxMagicWeapons.Bosses
         // last staff they drew, `silent` a fallen twin's element (TwinsDuel.Silence)
         internal static void Update(Player player, CallerBoss twin, Element drawn, Element silent, float dt)
         {
-            if (s_standIn != Element.None && s_standIn != drawn)
-            {
-                TwinsLog.Event($"{TwinsLog.Name(player)} draws the other staff: the stand-in partner goes.");
-                s_standIn = Element.None;
-            }
             string off = Off(player, twin, silent);
             Element shared = off == null ? Shared(player, twin, drawn) : Element.None;
             if (shared == Element.None)
@@ -132,14 +124,14 @@ namespace NhxMagicWeapons.Bosses
         }
 
         // The one staff in play, if only one is: every living player in this fight who has drawn a staff and isn't judged
-        // has drawn the same, two of them at least, the stand-in counting as one. None otherwise
+        // has drawn the same, two of them at least. None otherwise
         private static Element Shared(Player player, CallerBoss twin, Element drawn)
         {
             if (drawn == Element.None)
             {
                 return Element.None;
             }
-            int holders = s_standIn == drawn ? 2 : 1;
+            int holders = 1;
             foreach (Player other in Player.GetAllPlayers())
             {
                 Element theirs = Drawn(other, player, twin);
@@ -178,10 +170,6 @@ namespace NhxMagicWeapons.Bosses
                 {
                     names.Add(TwinsLog.Name(other));
                 }
-            }
-            if (s_standIn == shared)
-            {
-                names.Add("a stand-in partner");
             }
             return "with " + string.Join(", ", names);
         }
@@ -253,30 +241,6 @@ namespace NhxMagicWeapons.Bosses
             s_risenAt = Time.time;
         }
 
-        // nhx_boss drain: a stand-in partner on the staff in hand, or none if there's one already. What to tell the player
-        internal static string StandIn(Player player)
-        {
-            if (s_standIn != Element.None)
-            {
-                s_standIn = Element.None;
-                TwinsLog.Event($"{TwinsLog.Name(player)} sends the stand-in partner away.");
-                return "The stand-in partner goes.";
-            }
-            if (!TwinsDuel.InFight || !TwinsRing.Fight(player.transform.position, out CallerBoss twin) || !TwinsBond.Arena(twin, out _))
-            {
-                return "Only in the twins' fight at an altar: inside its ring, while they live.";
-            }
-            Element drawn = TwinsDuel.Drawn;
-            if (drawn == Element.None)
-            {
-                return "Draw a staff first: the stand-in partner holds the same.";
-            }
-            s_standIn = drawn;
-            TwinsLog.Event($"{TwinsLog.Name(player)} calls a stand-in partner on the {Staff(drawn)}.");
-            return $"A stand-in partner holds the {Staff(drawn)} with you: you're tethered in {Grace:0} s, until you draw the {Staff(TwinsDuel.Other(drawn))} "
-                + "(nothing happens while a twin is down).";
-        }
-
         // As the local player joins the fight (TwinsDuel)
         internal static void StartFight()
         {
@@ -285,7 +249,7 @@ namespace NhxMagicWeapons.Bosses
             s_fightLargest = 0f;
         }
 
-        // As they leave it (TwinsDuel.Leave): the tether, the stand-in and the wait for a risen twin go
+        // As they leave it (TwinsDuel.Leave): the tether and the wait for a risen twin go
         internal static void Reset(Player player)
         {
             if (s_tethered)
@@ -294,7 +258,6 @@ namespace NhxMagicWeapons.Bosses
             }
             SetDrained(player, false);
             s_shared = 0f;
-            s_standIn = Element.None;
             s_risen = Element.None;
         }
 

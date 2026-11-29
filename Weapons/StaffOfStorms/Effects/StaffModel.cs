@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // The staff's model rebuilt in parts, so that its prongs, spikes and crystals can come with its level (StaffLevelLook).
     // Tools\extract_staff_parts.py splits Thundersurge's mesh into staff_of_storms_parts.bin, embedded here (ModelParts):

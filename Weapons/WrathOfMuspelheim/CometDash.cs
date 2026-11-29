@@ -3,7 +3,7 @@ using NhxMagicWeapons.Armor;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // The comet, one of the Firecaller's Regalia's three showpieces (see Effects\ChannelWings; the user, 2026-11-13: "I
     // want to try all 3 of them on", then "The blink can stay from level 1, like the Stormcaller's"): with the whole set

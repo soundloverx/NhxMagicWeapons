@@ -1,10 +1,10 @@
 using Jotunn.Configs;
 using Jotunn.Entities;
 using Jotunn.Managers;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // Wrath of Muspelheim: Magic Supremacy's Incinerator (its Firecaller blaster) with attacks of its own. The attack casts
     // a fire beam that hits at once and explodes; the secondary attack (middle mouse, held) is a flamethrower. Built like
@@ -265,7 +265,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
             FirstShot.Add(shared);
             // With the Firecaller's Regalia, a dodge is the comet (being tried)
             CometDash.s_staff = shared.m_name;
-            CometDash.s_status = Armor.StormcallerArmor.FireSetBonus.GetStableHashCode();
+            CometDash.s_status = Armor.Firecaller.FirecallerArmor.SetBonus.GetStableHashCode();
             CometDash.s_comet = AddComet(container, beam.GetComponent<FireBeam>());
             CometDash.s_leaveEffects = new[] { shot };
             CometDash.s_distance = CometDistance;
@@ -414,7 +414,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
             jet.m_angle = FlameAngle;
             jet.m_flames = flames;
             jet.m_blueFlames = blueFlames;
-            jet.m_setStatus = Armor.StormcallerArmor.FireSetBonus.GetStableHashCode();
+            jet.m_setStatus = Armor.Firecaller.FirecallerArmor.SetBonus.GetStableHashCode();
             jet.m_setReach = SetFlameReach;
             return jet;
         }
@@ -460,7 +460,7 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
             channel.m_tickTimeout = BeamInterval * 1.6f;
             PrefabManager.Instance.AddPrefab(go);
             beam.m_channel = go;
-            beam.m_channelStatus = Armor.StormcallerArmor.FireSetBonus.GetStableHashCode();
+            beam.m_channelStatus = Armor.Firecaller.FirecallerArmor.SetBonus.GetStableHashCode();
         }
 
         // What every game sees of the Firecaller's Regalia's comet: networked, so that every game draws it

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // Draws the staff's fire beam under an object: from the staff's head to where it hits, one beam, or several at higher
     // levels, each a smooth, fluid waveform (the user, 2026-10-25: "a rounded, more 'fluid' lightning, more similar to a
@@ -54,19 +54,19 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
         // The weavers stand evenly around the main beam (two: on opposite sides), each drawn in its own frame, turned to
         // its place. On these waves they all have the first weaver's shape, so two of them swing opposite each other
         private static readonly int[] SharedWaves = { 1, 2 };
-        // Being tried (the user, 2026-11-13: "it feels like all the beams are on the same plane [...] I want to see what
-        // it would look like if the origins of the thin beams were to rotate around the origin of the main beam slowly, so
-        // it makes for an overall more 3D look"): the weavers leave the main beam's origin and fan out to this far from
-        // it, each at its place around it, over the beam's first s_orbitFan meters, then close in to meet it at the
-        // target; and they turn around it this many times a second, their whole shapes with them (as the staff's swirls:
+        // The weavers orbit (the user, 2026-11-13: "it feels like all the beams are on the same plane [...] I want to see
+        // what it would look like if the origins of the thin beams were to rotate around the origin of the main beam
+        // slowly, so it makes for an overall more 3D look"): they leave the main beam's origin and fan out to OrbitRadius
+        // from it, each at its place around it, over the beam's first OrbitFan meters, then close in to meet it at the
+        // target; and they turn around it OrbitSpeed times a second, their whole shapes with them (as the staff's swirls:
         // a turn every 3 s; negative: the other way). Each beam starts at a turn of its own. At first they started that
         // far out, on a circle around the origin; the user, having tried it: "indeed the weavers spawn in the air. I
         // guess they could spawn from the same source as the main beam, as long as they fan out a bit and rotate around
-        // it just like they do now. The overall visual is almost perfect". Radius and speed 0: as before, the weavers in
-        // a fixed frame. Set with nhx_beamorbit (BeamOrbitCommand) until the user picks
-        internal static float s_orbitRadius = 0.2f;
-        internal static float s_orbitSpeed = 1f / 3f;
-        internal static float s_orbitFan = 1f;
+        // it just like they do now. The overall visual is almost perfect". Radius and speed 0: the weavers in a fixed
+        // frame, as before. The numbers were tried with a console command, removed with the user's word (2026-11-30)
+        private const float OrbitRadius = 0.2f;
+        private const float OrbitSpeed = 1f / 3f;
+        private const float OrbitFan = 1f;
         // On a short beam the fan takes this share of its length at most
         private const float MaxFanShare = 0.3f;
         // The waves laid over each other: how many times each rises and falls along a 15 m beam (more on a longer one,
@@ -292,8 +292,8 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
             float brightest = 0f;
             // The flames flow along the cores: the texture repeats every FlameLength meters, moving toward the target
             m_block.SetVector(s_mainTexST, new Vector4(1f / FlameLength, 1f, -age * FlowSpeed / FlameLength, 0f));
-            bool orbiting = s_orbitRadius != 0f || s_orbitSpeed != 0f;
-            float fanLength = Mathf.Max(0.01f, Mathf.Min(s_orbitFan, length * MaxFanShare));
+            bool orbiting = OrbitRadius != 0f || OrbitSpeed != 0f;
+            float fanLength = Mathf.Max(0.01f, Mathf.Min(OrbitFan, length * MaxFanShare));
             for (int s = 0; s < m_strands.Length; s++)
             {
                 // A weaver's own frame: out from the main beam at its place around it (they stand evenly around, half
@@ -306,8 +306,8 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
                     float turn = 2f * Mathf.PI * (s - 1) / (m_strands.Length - 1);
                     if (orbiting)
                     {
-                        turn += m_orbitStart + 2f * Mathf.PI * s_orbitSpeed * age;
-                        fanOut = s_orbitRadius;
+                        turn += m_orbitStart + 2f * Mathf.PI * OrbitSpeed * age;
+                        fanOut = OrbitRadius;
                     }
                     float cos = Mathf.Cos(turn);
                     float sin = Mathf.Sin(turn);

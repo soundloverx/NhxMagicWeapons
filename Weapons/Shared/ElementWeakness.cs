@@ -2,7 +2,7 @@ using Jotunn.Entities;
 using Jotunn.Managers;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // With its armor set on, a staff's hits leave what they hit less resistant to its element for a while. The user's
     // friends (2026-11-11): "the staff hits should apply a weakness to its element for 3 seconds on hit to all enemies
@@ -12,9 +12,9 @@ namespace NhxMagicWeapons.Staves
     // A step is one rung down the game's ladder: very resistant, resistant, normal, weak, very weak; the slight ones go to
     // the next rung (slightly resistant to normal, slightly weak to weak). Immune and Ignore stay as they are (picked
     // here: immunity is how the game shapes some fights, e.g. the Frozen King's second phase to lightning).
-    // One step more with each hit, down to very weak, all gone 3 s after the last. The set's effect (Armor\LevelSetBonus)
-    // puts it on the HitData of the staff's attacks, and every hit made from that HitData keeps it (chain jumps,
-    // blasts...).
+    // One step more with each hit, down to very weak, all gone 3 s after the last. The set's effect
+    // (Armor\Shared\LevelSetBonus) puts it on the HitData of the staff's attacks, and every hit made from that HitData
+    // keeps it (chain jumps, blasts...).
     // On the target's owner's game: Character.RPC_Damage adds the effect, or renews it (ResetTime) if the target has it,
     // before reading the target's resistances, so the hit that brings a step already counts it
     internal class ElementWeakness : StatusEffect

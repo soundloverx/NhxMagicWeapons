@@ -3,7 +3,7 @@ using Jotunn.Entities;
 using Jotunn.Managers;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // The Springbloom Parasol's secondary attack with the Lightcaller set: Stored Light spent on healing sigils (the
     // Lightcaller tank design's step 5, the user, 2026-11-28: "go ahead with step 5"; the doc's "Secondary attack: the

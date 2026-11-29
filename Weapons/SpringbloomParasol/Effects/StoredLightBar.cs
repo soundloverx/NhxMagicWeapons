@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 {
     // The Springbloom Parasol's Stored Light on the HUD (the Lightcaller tank design's step 4, the user, 2026-11-28: "go
     // ahead with step 4"; the doc's "Stored Light"): a fourth bar above the eitr bar, 0 to 100 in 5 segments of 20, shown

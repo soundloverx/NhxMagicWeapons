@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The staff's model made ready to change with its level (StaffLevelLook). The Incinerator's black swirls, twisting
     // around its head, its lower shaft and its butt (one mesh, which its animation turns), are rebuilt as six parts, so

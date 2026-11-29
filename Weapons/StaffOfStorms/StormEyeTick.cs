@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // One shot of the Eye of the Storm's held attack (every second, each paying its eitr), on the caster's game: a strike of
     // the caster's storm (StormEye). Created by the attack (Attack.FireProjectileBurst) for the moment it takes: not

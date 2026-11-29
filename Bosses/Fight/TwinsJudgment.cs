@@ -1,8 +1,8 @@
 using HarmonyLib;
-using NhxMagicWeapons.Staves.StaffOfStorms;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
-using Wrath = NhxMagicWeapons.Staves.WrathOfMuspelheim.Staff;
+using Wrath = NhxMagicWeapons.Weapons.WrathOfMuspelheim.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {

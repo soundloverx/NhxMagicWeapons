@@ -1,9 +1,9 @@
-using NhxMagicWeapons.Staves.StaffOfStorms;
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Armor
+namespace NhxMagicWeapons.Armor.Stormcaller
 {
     // Stormcaller's Raiment's crackle (the user's pick, 2026-11-10: Eye of the Storm "with the crackling armor visual
     // flavor"): with the whole set on and the Staff of Storms in hand, small arcs of lightning crackle from the robe's

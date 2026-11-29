@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using Jotunn.Entities;
 using NhxMagicWeapons.Armor;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Armor
 {
-    // Cheats for trying the armor sets' legendary looks and the Firecaller's Regalia's showpieces (Armor\ArmorLegend; they
-    // need devcommands). "nhx_armorlook" shows the looks at a level and picks which show, on this game:
+    // Cheats for trying the armor sets' legendary looks and the Firecaller's Regalia's showpieces
+    // (Armor\Shared\Legend\ArmorLegend; they need devcommands). "nhx_armorlook" shows the looks at a level and picks
+    // which show, on this game:
     //   nhx_armorlook                  what's shown now
     //   nhx_armorlook 20               your set shown at level 20 (0: at its own level); others see it too
     //   nhx_armorlook particles        only these (particles, signature, cloak, runes, wings, sigil, comet, or all / none)

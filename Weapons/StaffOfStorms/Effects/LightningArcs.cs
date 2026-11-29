@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // Draws a staff's lightning under an object: arcs between two points, each made of jagged bolts side by side, forks off
     // the first one, a glow along their middle and a light where they end, flashing for a moment from their own start

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The flamethrower's flames in blue, for a caster wearing the whole Firecaller's Regalia (FlameJet): on a copy of the
     // Incinerator's flames, the particles' colours, the materials' tints and the light turn blue as a hotter flame's, and

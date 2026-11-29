@@ -1,7 +1,7 @@
 using HarmonyLib;
 using System.Collections.Generic;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // Held attacks (looping, as the Staff of Frost's: they shoot again and again while the button is down) stop as soon as
     // the button is up (Player aborts them), which can be before their animation reaches its first shot: a quick click did

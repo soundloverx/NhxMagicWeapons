@@ -1,8 +1,8 @@
-using NhxMagicWeapons.Staves.StaffOfStorms.Effects;
+using NhxMagicWeapons.Weapons.StaffOfStorms.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // The staff's call of lightning: a strike from the sky on the spot the caster aims at, up to its range, that damages
     // everything around it except the caster and their friends, building pieces included.

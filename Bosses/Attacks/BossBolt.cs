@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NhxMagicWeapons.Staves;
-using NhxMagicWeapons.Staves.StaffOfStorms;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
 using UnityEngine;
 
 namespace NhxMagicWeapons.Bosses

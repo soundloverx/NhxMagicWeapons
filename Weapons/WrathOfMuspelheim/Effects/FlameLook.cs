@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The flamethrower's flames (NhxMuspelFlames, Magic Supremacy's Incinerator's), made as long as its reach on every
     // game. The caster's game stores the reach in the effect's ZDO as it creates it (FlameJet); as made, its flames fly

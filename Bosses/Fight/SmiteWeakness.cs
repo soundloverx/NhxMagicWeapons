@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Jotunn.Entities;
 using Jotunn.Managers;
-using NhxMagicWeapons.Staves;
+using NhxMagicWeapons.Weapons;
 using UnityEngine;
 
 namespace NhxMagicWeapons.Bosses
@@ -10,11 +10,12 @@ namespace NhxMagicWeapons.Bosses
     // from the Firecaller's. The user (2026-11-15): "the smite that happens when a player reaches 5 stacks of either fire
     // or lightning debuff will apply a 1 minute long debuff which reduces resistances to that element. And this debuff
     // should stack and refresh if the player gets hit again before it expires".
-    // A stack is a step down the game's ladder, as the staves' own weakness takes it (Staves\ElementWeakness.Weaker): from
-    // resistant (the set's cloak) to normal, then weak, then very weak. Each overload smite adds one and brings it back to
-    // Duration; all of it goes Duration after the last. Given after the smite's hit (that smite hits as it did before), it
-    // stays through a swap: holding a staff too long costs a minute more of being weaker to its element, to everything of
-    // it (the twins' spells, their second phase), not only the smites.
+    // A stack is a step down the game's ladder, as the staves' own weakness takes it
+    // (Weapons\Shared\ElementWeakness.Weaker): from resistant (the set's cloak) to normal, then weak, then very weak.
+    // Each overload smite adds one and brings it back to Duration; all of it goes Duration after the last. Given after
+    // the smite's hit (that smite hits as it did before), it stays through a swap: holding a staff too long costs a
+    // minute more of being weaker to its element, to everything of it (the twins' spells, their second phase), not only
+    // the smites.
     // Taken after every other effect on the player (ApplyLast): a fire resistance mead drunk after it doesn't put the
     // resistance back (Apply takes a mead's "resistant" over "weak", and the effects go in the order they came); a mead
     // drunk before it is, as the cloak, a rung higher to start from.

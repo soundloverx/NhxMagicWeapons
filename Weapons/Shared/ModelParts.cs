@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // A staff's model in parts that come with its level. The game can't change Magic Supremacy's meshes (their data isn't
     // kept readable), so Tools\extract_staff_parts.py splits them from the bundle into a file embedded in the DLL: each

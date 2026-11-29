@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using NhxMagicWeapons.Staves.StaffOfStorms;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
 using UnityEngine;
 
 namespace NhxMagicWeapons.Bosses
@@ -292,8 +292,7 @@ namespace NhxMagicWeapons.Bosses
                 return;
             }
             raised.m_nview.GetZDO().Set(s_raisedKey, true);
-            // As armored as its twin, in the same arena
-            raised.m_nview.GetZDO().Set(CallerBoss.LevelKey, boss.m_nview.GetZDO().GetInt(CallerBoss.LevelKey, CallerBoss.DefaultLevel));
+            // In the same arena as its twin
             if (Arena(boss, out Vector3 arena))
             {
                 SetArena(raised, arena);

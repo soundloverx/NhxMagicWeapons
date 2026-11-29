@@ -1,9 +1,9 @@
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // What every game sees of the Firecaller's Regalia's comet (CometDash, a showpiece being tried): a streak of fire
     // from where the player was to where they are, drawn like the channelled beam's tendrils (the staff's main beam and
@@ -11,9 +11,9 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
     // under the way, dying down over a few seconds. Only looks: the comet's hits are dealt by the player's game.
     // That game creates it where the player was and stores where they went and the staff's level in its ZDO; every game
     // (that one too) draws it from there.
-    // The Firecaller boss's comet in its second phase (Bosses\TwinsPhase) leaves a way that burns longer and wider, and
-    // hurts: its ZDO says so (Create's burn time, width and hurts), and each player's game asks whether its player stands
-    // in it (Burning)
+    // The Firecaller boss's comet in its second phase (Bosses\Phase2\TwinsPhase) leaves a way that burns longer and
+    // wider, and hurts: its ZDO says so (Create's burn time, width and hurts), and each player's game asks whether its
+    // player stands in it (Burning)
     internal class FireComet : MonoBehaviour
     {
         // The staff's beam (its prefab): its look and its blast

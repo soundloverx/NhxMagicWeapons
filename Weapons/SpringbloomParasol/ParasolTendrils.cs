@@ -3,10 +3,11 @@ using System.Globalization;
 using HarmonyLib;
 using Jotunn.Entities;
 using Jotunn.Managers;
-using NhxMagicWeapons.Staves;
+using NhxMagicWeapons.Weapons;
+using NhxMagicWeapons.Weapons.SpringbloomParasol.Effects;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // The Springbloom Parasol's main attack with the Lightcaller set: tendrils of light (the Lightcaller tank design's
     // step 9; the user, 2026-11-29: "we can make light tendrils stretch in a cone in front of the player and taunt any

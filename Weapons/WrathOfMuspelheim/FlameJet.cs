@@ -1,8 +1,8 @@
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // One puff of the staff's flamethrower (its secondary attack, held down: the attack fires one every few tenths of a
     // second, each taking its eitr). It burns everything in a cone in front of the staff's head toward the crosshair,
@@ -72,7 +72,8 @@ namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
 
         // Burns everything in the cone from `origin` along `dir` (`width` meters around its line there, `angle` degrees
         // wider on each side farther out, up to `reach`) that the caster may hit and that isn't behind something solid.
-        // Whether it burnt a character, and the farthest point it did. Also the Firecaller boss's flames (Bosses\BossFlames)
+        // Whether it burnt a character, and the farthest point it did. Also the Firecaller boss's flames
+        // (Bosses\Attacks\BossFlames)
         internal static bool Burn(Character owner, HitData hitData, Vector3 origin, Vector3 dir, float reach, float width, float angle, out Vector3 farthest)
         {
             bool hitCharacter = false;

@@ -26,16 +26,16 @@ namespace NhxMagicWeapons
         // What the mod uses of Magic Supremacy 3.1.5's asset bundle (Tools\slim_bundle.py), embedded in the DLL
         private const string BundleResource = "nhx_magic_weapons";
         // And of 3.1.7's, under names of its own so that Unity loads it next to the first (Tools\slim_bundle.py): the
-        // Lightcaller set and the Springbloom Parasol (PrefabItems)
+        // Lightcaller set and the Springbloom Parasol (Common\Ms317Items)
         private const string Bundle317Resource = "nhx_magic_weapons_317";
 
         internal static ManualLogSource Log { get; private set; }
         internal static AssetBundle Assets { get; private set; }
         internal static AssetBundle Assets317 { get; private set; }
-        // The twins' fight in the log (Bosses\TwinsLog), off unless asked for (the user, 2026-11-15, the fight tested:
+        // The twins' fight in the log (Bosses\Logs\TwinsLog), off unless asked for (the user, 2026-11-15, the fight tested:
         // "maybe disable them so as not to spam the player so much"; kept for a later round of balancing)
         internal static ConfigEntry<bool> TwinsFightLog { get; private set; }
-        // The twins' movement in the log (Bosses\TwinsMoveLog), apart from the fight log and off unless asked for (the
+        // The twins' movement in the log (Bosses\Logs\TwinsMoveLog), apart from the fight log and off unless asked for (the
         // user, 2026-11-22: "it should be easy to turn off because I imagine the log spam")
         internal static ConfigEntry<bool> TwinsMoveLog { get; private set; }
         // The Lightcaller tank's fights in a CSV file of their own (TankLog; the tank design's step 8, the user, 2026-11-29),
@@ -71,34 +71,27 @@ namespace NhxMagicWeapons
             }
 
             AddLocalizations();
-            CommandManager.Instance.AddConsoleCommand(new ItemLevelCommand());
-            CommandManager.Instance.AddConsoleCommand(new ArmorLookCommand());
-            CommandManager.Instance.AddConsoleCommand(new ArmorLevelCommand());
-            CommandManager.Instance.AddConsoleCommand(new BeamOrbitCommand());
-            CommandManager.Instance.AddConsoleCommand(new BossCommand());
-            CommandManager.Instance.AddConsoleCommand(new AltarCommand());
+            CommandManager.Instance.AddConsoleCommand(new Weapons.ItemLevelCommand());
+            CommandManager.Instance.AddConsoleCommand(new Armor.ArmorLookCommand());
+            CommandManager.Instance.AddConsoleCommand(new Armor.ArmorLevelCommand());
+            CommandManager.Instance.AddConsoleCommand(new Bosses.BossCommand());
+            CommandManager.Instance.AddConsoleCommand(new Bosses.AltarCommand());
             new Harmony(PluginGuid).PatchAll(typeof(Plugin).Assembly);
             PrefabManager.OnVanillaPrefabsAvailable += AddItems;
             PrefabManager.OnPrefabsRegistered += AudioRouting.Apply;
             // The twins' altar, a location: made from the game's Ashlands pieces once they're there
             ZoneManager.OnVanillaLocationsAvailable += Bosses.TwinsAltars.AddLocation;
-            // The twins' voices, from the DLL (Bosses\EmbeddedAudio)
+            // The twins' voices, from the DLL (Bosses\Audio\EmbeddedAudio)
             StartCoroutine(Bosses.TwinsVoices.Load());
 
             Log.LogInfo($"{PluginName} v{PluginVersion} loaded.");
         }
 
-        // The twins' fight, for the local player (its stacks and swaps: Bosses\TwinsDuel)
+        // The twins' fight, for the local player (Bosses\CallerBosses.Update), and the tank log
         private void Update()
         {
-            Bosses.TwinsDuel.Update(Time.deltaTime);
-            Bosses.TwinsWave.Update();
-            Bosses.TwinsItems.Update();
-            Bosses.TwinsStasis.Update(Time.deltaTime);
-            Bosses.TwinsVoices.Update();
-            Bosses.TwinsLog.Update(Time.deltaTime);
-            Bosses.TwinsMoveLog.Update(Time.deltaTime);
-            TankLog.Update();
+            Bosses.CallerBosses.Update(Time.deltaTime);
+            Weapons.SpringbloomParasol.TankLog.Update();
         }
 
         // The weapons copy settings and effects from the game's own, which are only there once the main menu loads, and the
@@ -106,18 +99,23 @@ namespace NhxMagicWeapons
         private static void AddItems()
         {
             PrefabManager.OnVanillaPrefabsAvailable -= AddItems;
-            Staves.StaffOfStorms.Staff.Add();
-            Staves.WrathOfMuspelheim.Staff.Add();
+            Weapons.StaffOfStorms.Staff.Add();
+            Weapons.WrathOfMuspelheim.Staff.Add();
             // The twins' drops and lodestone, before the armor whose recipes ask for the drops (they need the staves'
             // crystals and particles, so after the staves)
             Bosses.TwinsItems.Add();
-            Armor.StormcallerArmor.Add();
+            Armor.Stormcaller.StormcallerArmor.Add();
+            Armor.Firecaller.FirecallerArmor.Add();
             // They wear the sets
             Bosses.CallerBosses.Add();
             // Magic Supremacy 3.1.7's Lightcaller set and Springbloom Parasol, the Lightcaller tank
             if (Assets317)
             {
-                PrefabItems.Add();
+                // The set's aura fixed on its prefab before the bundle's prefabs are registered, then the items
+                Armor.Lightcaller.LightcallerArmor.FixAura();
+                Ms317Items.Add();
+                Armor.Lightcaller.LightcallerArmor.Add();
+                Weapons.SpringbloomParasol.Parasol.Add();
             }
         }
 

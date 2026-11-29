@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // The staff's model by its level (its parts are made by StaffModel): shows the prongs, grows the spikes, and sets the
     // glow of the crystals, the brightness and pulse of the inlays along the shaft, the head's light and its sparks

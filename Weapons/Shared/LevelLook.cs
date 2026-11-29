@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves
+namespace NhxMagicWeapons.Weapons
 {
     // A staff's model by its level, on its "attach" object. Wherever the game shows the staff (in hand, on the back,
     // dropped, on an item stand or an armor stand, in a character preview), this finds its level there and shows it

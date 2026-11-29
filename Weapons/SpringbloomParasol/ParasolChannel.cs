@@ -1,10 +1,11 @@
 using System;
 using HarmonyLib;
 using Jotunn.Managers;
+using NhxMagicWeapons.Weapons.SpringbloomParasol.Effects;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol
 {
     // The Springbloom Parasol's shield with the Lightcaller set, the mage tank the user designed (2026-11-28; the design
     // doc "Lightcaller tank: the Springbloom Parasol", https://claude.ai/artifact/WdM8FaMHHk7gmpaexTa49A). This is its
@@ -26,10 +27,10 @@ namespace NhxMagicWeapons
     [HarmonyPatch]
     internal class ParasolChannel : MonoBehaviour
     {
-        // The item (PrefabItems), as a prefab and by its name
+        // The item (Parasol), as a prefab and by its name
         internal const string ItemPrefab = "NhxSpringbloomParasol";
         internal const string ItemName = "$item_nhx_springbloomparasol";
-        // The Lightcaller set's pieces, by name (PrefabItems)
+        // The Lightcaller set's pieces, by name (Armor\Lightcaller\LightcallerArmor)
         private static readonly string[] SetPieces =
         {
             "$item_nhx_lightcaller_hood", "$item_nhx_lightcaller_vestments", "$item_nhx_lightcaller_legwraps", "$item_nhx_lightcaller_cape",
@@ -39,8 +40,8 @@ namespace NhxMagicWeapons
         private const string FaintLightMessage = "$msg_nhx_light_too_faint";
 
         // The channel: the Staff of Frost's attack (staff_rapidfire, looping while held), its eitr a second (before the
-        // game's discount for skill, a third off at 100: Staves\AttackEitr), taken in steps this far apart, and how fast
-        // you move meanwhile, as a share of your speed
+        // game's discount for skill, a third off at 100: Weapons\Shared\AttackEitr), taken in steps this far apart, and
+        // how fast you move meanwhile, as a share of your speed
         private const string LoopSource = "StaffIceShards";
         private const float ChannelEitr = 10f;
         private const float DrainInterval = 0.1f;
@@ -92,7 +93,7 @@ namespace NhxMagicWeapons
         private Transform m_spinModel;
         private Quaternion m_spinBase;
 
-        // On the parasol's item, as PrefabItems makes it
+        // On the parasol's item, as Parasol.Add makes it
         internal static void Add(ItemDrop.ItemData.SharedData shared)
         {
             GameObject frost = PrefabManager.Cache.GetPrefab<GameObject>(LoopSource);
@@ -127,12 +128,15 @@ namespace NhxMagicWeapons
             s_channel = channel;
             // The main attack: the tendrils (without them, the channel's there and the button does nothing)
             shared.m_attack = ParasolTendrils.Create() ?? channel;
+            // Magic Supremacy's shield's status effect goes with its shield, as the staves' do: none of our attacks hits
+            // with it, and the game's tooltip showed it ("Leaf Shelter"), now the parasol's own (Parasol.ShowAbilities)
+            shared.m_attackStatusEffect = null;
             // The secondary attack: the sigils, cast as the shield was
             ParasolSigils.Add(shared, shield);
             // What reflected hits burn with
             ParasolBurn.Add();
-            // The game would charge the sigils' cast the channel's eitr (Staves\AttackEitr): its own, none
-            Staves.AttackEitr.Add(shared);
+            // The game would charge the sigils' cast the channel's eitr (Weapons\Shared\AttackEitr): its own, none
+            Weapons.AttackEitr.Add(shared);
             s_vortex = CreateVortex();
         }
 

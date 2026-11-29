@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 {
     // The Springbloom Parasol in the Lightcaller set's white and gold (the user, 2026-11-28: "Can we also play with the
     // color of the flowers on the parasol and the petals floating around it? Maybe we can make them fit the outfit a bit
@@ -10,7 +10,7 @@ namespace NhxMagicWeapons
     // - the petals drifting around it while it's held are warm white glowing soft gold, and the leaves gold: their
     //   pictures greyed by the same tool, and coloured here, on copies of their materials, and through their start
     //   colours (Magic Supremacy picks each between teal and pink; their colours over lifetime are white).
-    // On the parasol's prefab before its look on the back is copied from it (PrefabItems.AddBackLook), so that the closed
+    // On the parasol's prefab before its look on the back is copied from it (Parasol.AddBackLook), so that the closed
     // parasol is the same
     internal static class ParasolLook
     {

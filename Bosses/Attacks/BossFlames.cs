@@ -1,5 +1,5 @@
-using NhxMagicWeapons.Staves.WrathOfMuspelheim;
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using UnityEngine;
 
 namespace NhxMagicWeapons.Bosses

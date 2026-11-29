@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The channelled beam's sound (the Firecaller's Regalia's), on every game, at the staff's head: two Mixkit sounds the
     // user picked ("Long fire beam" and, half as loud under it, "Aggressive fire flame"), each cut by

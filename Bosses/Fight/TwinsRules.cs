@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
-using Storms = NhxMagicWeapons.Staves.StaffOfStorms.Staff;
-using Wrath = NhxMagicWeapons.Staves.WrathOfMuspelheim.Staff;
+using Storms = NhxMagicWeapons.Weapons.StaffOfStorms.Staff;
+using Wrath = NhxMagicWeapons.Weapons.WrathOfMuspelheim.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {
@@ -32,7 +32,7 @@ namespace NhxMagicWeapons.Bosses
     //   (the Staff of Storms has spirit from level 5 and fire from 10, two fifths of the Wrath's hit is pierce), and by
     //   type it leaked. The twin's ward flashes where it was struck (CallerBoss.Ward: a refused hit shows no number).
     //   What's aimed at it still ends on it (it shields its twin); the staves' spells that pick their own targets leave
-    //   it alone (Immune, asked by Staves\StaffHits.Seeks)
+    //   it alone (Immune, asked by Weapons\Shared\StaffHits.Seeks)
     internal static class TwinsRules
     {
         private const float Abandon = 5f;

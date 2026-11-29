@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using NhxMagicWeapons.Staves.StaffOfStorms;
+using NhxMagicWeapons.Weapons.StaffOfStorms;
 using UnityEngine;
-using Storms = NhxMagicWeapons.Staves.StaffOfStorms.Staff;
-using Wrath = NhxMagicWeapons.Staves.WrathOfMuspelheim.Staff;
+using Storms = NhxMagicWeapons.Weapons.StaffOfStorms.Staff;
+using Wrath = NhxMagicWeapons.Weapons.WrathOfMuspelheim.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {

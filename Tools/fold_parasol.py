@@ -1,4 +1,4 @@
-# Makes Assets\parasol_closed.bin: the Springbloom Parasol's model closed, for its look on the back (PrefabItems.cs puts it
+# Makes Assets\parasol_closed.bin: the Springbloom Parasol's model closed, for its look on the back (Parasol.cs puts it
 # in the item's attach_back, which the game shows instead of attach when the weapon is sheathed). The user, 2026-11-28:
 # "an umbrella that is always open. Do you see a way of closing it when sheathing the weapon?"
 #
@@ -6,7 +6,7 @@
 #
 # Needs UnityPy and numpy (pip install UnityPy numpy). The model (Magic Supremacy's mesh "WindUmbrella", a paper wagasa)
 # is one rigid mesh, without bones or blend shapes, and the game can't edit it (it's loaded without its data kept
-# readable), so the closed one is made here and loaded as a model part (Staves\ModelParts.cs).
+# readable), so the closed one is made here and loaded as a model part (Weapons\Shared\ModelParts.cs).
 #
 # How it folds, in mesh units (the model scales them by 28): the shaft runs along z, the handle below, the canopy a
 # shallow cone of 0.0263 (0.74 m) whose ribs meet on the shaft just under the finial (the pivot, PIVOT_Z). As a real one

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 {
     // The red flash on a channelling player when a hit with an attacker lands (the Lightcaller tank design's "Feedback
     // on you": "a red rim of light flashes around you on each hit you take while channelling", rebuilt from scratch, as

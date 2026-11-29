@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using Jotunn.Configs;
 using NhxMagicWeapons.Weapons.SpringbloomParasol.Effects;
 using UnityEngine;
@@ -11,7 +12,8 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
     // 2026-11-28: "an umbrella that is always open. Do you see a way of closing it when sheathing the weapon?";
     // Tools\fold_parasol.py). A North weapon like the set (the user, 2026-11-29: "The parasol will also become a North
     // weapon, also craftable at the Galdr Table"), its durability and levels in ParasolLevels (Northern Vengeance's, the
-    // game's North staff, to start with)
+    // game's North staff, to start with). Its tooltip is its own (ShowAbilities), without a description
+    [HarmonyPatch]
     internal static class Parasol
     {
         private const string Prefab = "StaffWindcallerBuff_DO";
@@ -45,6 +47,9 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
                 // Its channel with the Lightcaller set, instead of Magic Supremacy's shield, then its durability and levels
                 ParasolChannel.Add(data);
                 ApplyStats(data);
+                // No description: its abilities are in its tooltip, where the game showed its attack's status effect
+                // (ShowAbilities)
+                data.m_description = "";
             });
             if (shared != null)
             {
@@ -74,6 +79,50 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
             shared.m_attackForce = 0f;
             shared.m_backstabBonus = 0f;
             shared.m_projectileToolTip = false;
+        }
+
+        // Its tooltip: under an item's stats the game shows its attack's status effect (ItemData.GetStatusEffectTooltip),
+        // for the parasol Magic Supremacy's shield's, "Leaf Shelter". In its place, its three abilities with the
+        // Lightcaller set, as the user wrote them for its description, which has none now (the user, 2026-11-30: "That
+        // part has to go away and be replaced with our own tooltip describing the petal vortex, petal whip and light
+        // sigils", then "the descriptions are too detailed. You can use the ones we already included [...] And we can just
+        // keep these and remove the ones at the top of the tooltip"). Their names and texts are in
+        // Localizations\English.json (item_nhx_springbloomparasol_...), shown as "name - text", the name in orange
+        [HarmonyPostfix, HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetStatusEffectTooltip))]
+        private static void ShowAbilities(ItemDrop.ItemData __instance, ref string __result)
+        {
+            if (IsParasol(__instance))
+            {
+                __result = Ability("vortex") + "\n" + Ability("whip") + "\n" + Ability("sigils");
+            }
+        }
+
+        // Without a description, the game's tooltip would start with the line break it puts after one, and its next line's
+        // (ItemData.GetTooltip)
+        [HarmonyPostfix, HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetTooltip),
+            typeof(ItemDrop.ItemData), typeof(int), typeof(bool), typeof(float), typeof(int), typeof(bool))]
+        private static void TrimTooltip(ItemDrop.ItemData item, ref string __result)
+        {
+            if (IsParasol(item) && __result != null)
+            {
+                __result = __result.TrimStart('\n');
+            }
+        }
+
+        private static bool IsParasol(ItemDrop.ItemData item)
+        {
+            return item != null && item.m_shared != null && item.m_shared.m_name == ParasolChannel.ItemName;
+        }
+
+        // Translated here, not left to the game as it shows the tooltip: a key ends at the first of a few characters (a
+        // space, a line break, '<'...: Localization.m_endChars), and other mods append their lines to the tooltip after
+        // ours. One that starts with something else (a Windows line break, "\r\n") ran on from the key at our text's end,
+        // which the game then couldn't find (the user, 2026-11-30: the Light Sigils' text showed as
+        // "[item_nhx_springbloomparasol_sigils_text", the other two fine)
+        private static string Ability(string key)
+        {
+            return Localization.instance.Localize(
+                "<color=orange>$item_nhx_springbloomparasol_" + key + "</color> - $item_nhx_springbloomparasol_" + key + "_text");
         }
 
         // A look of its own on the back: the game shows an item's child attach_back there, if it has one, instead of its

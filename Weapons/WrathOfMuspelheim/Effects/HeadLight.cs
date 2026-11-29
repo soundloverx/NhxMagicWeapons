@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // The light at the staff's head (on while it's held), in place of the Incinerator's LightFlicker. That one moved its
     // light around its spot by up to 0.1 on each axis, a few times a second, meant as a 10 cm wobble; but the light's

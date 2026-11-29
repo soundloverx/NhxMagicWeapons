@@ -2,7 +2,7 @@ using HarmonyLib;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms
+namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // Lightning Step: with the whole Stormcaller's Raiment on and the Staff of Storms in hand, a dodge is a blink instead
     // (the user's pick, 2026-11-10: "blink for 12m, avoiding getting stuck in terrain or objects"): the player turns into
@@ -134,7 +134,7 @@ namespace NhxMagicWeapons.Staves.StaffOfStorms
                     break;
                 }
                 Vector3 ground = hit.point;
-                // Nor past the edge of the twins' ring, for who it holds (Bosses\TwinsRing)
+                // Nor past the edge of the twins' ring, for who it holds (Bosses\Altar\TwinsRing)
                 if (ground.y < water - MaxWading || Blocked(last, ground) || !Free(ground, radius, height) || Bosses.TwinsRing.Stops(player, ground))
                 {
                     break;

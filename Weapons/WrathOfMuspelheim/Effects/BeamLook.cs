@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // How the staff's fire beam is drawn (FireBeams): its materials and colors, and its size by the staff's level. A
     // component on an object of its own, which the beam's prefab refers to

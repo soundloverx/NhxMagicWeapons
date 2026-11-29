@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace NhxMagicWeapons
+namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 {
     // The burn's stacks on an enemy's health bar (ParasolBurn; the user, 2026-11-28: "would it be possible to show
     // the debuff on the enemies? something like an icon with an arrow pointing down and the number of stacks next to

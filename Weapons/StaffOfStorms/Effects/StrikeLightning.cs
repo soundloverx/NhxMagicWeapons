@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.StaffOfStorms.Effects
+namespace NhxMagicWeapons.Weapons.StaffOfStorms.Effects
 {
     // The lightning of the staff's strike, falling from the sky onto its effect's spot (NhxStormStrike), on every game. The
     // caster's game stores the staff's level in the effect's ZDO as it creates it (LightningStrike); like the bolt's,

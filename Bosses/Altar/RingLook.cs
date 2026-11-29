@@ -1,7 +1,7 @@
-using NhxMagicWeapons.Staves;
+using NhxMagicWeapons.Weapons;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Wrath = NhxMagicWeapons.Staves.WrathOfMuspelheim.Staff;
+using Wrath = NhxMagicWeapons.Weapons.WrathOfMuspelheim.Staff;
 
 namespace NhxMagicWeapons.Bosses
 {

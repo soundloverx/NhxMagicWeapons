@@ -1,32 +1,34 @@
 using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
+using Jotunn.Configs;
+using NhxMagicWeapons.Weapons.SpringbloomParasol;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Armor
+namespace NhxMagicWeapons.Armor.Lightcaller
 {
-    // The Lightcaller set's stats, and the Springbloom Parasol's durability and levels, all here to tweak (the user,
-    // 2026-11-29: "I want to edit the Lightcaller armor stats", "have the Lightcaller Armor stats in their own class for
-    // tweaking, like we did with StormcallerArmor.cs", and "don't copy the stats at run time, let us tweak them inside
-    // the file"). The items themselves are made from Magic Supremacy's prefabs by PrefabItems, which crafts them at the
-    // Galdr Table. What's here goes over Magic Supremacy's own:
+    // The Lightcaller set, its stats all here to tweak (the user, 2026-11-29: "I want to edit the Lightcaller armor
+    // stats", "have the Lightcaller Armor stats in their own class for tweaking, like we did with StormcallerArmor.cs",
+    // and "don't copy the stats at run time, let us tweak them inside the file"). Its pieces are made here from Magic
+    // Supremacy 3.1.7's prefabs (Add, through Common\Ms317Items), crafted at the Galdr Table (Recipes). What's here goes
+    // over Magic Supremacy's own:
     // - each piece's armor, durability, max level, eitr regen, movement speed and resistances (Stats). Armor, durability
     //   and levels started as the game's North items' (the Protector's pieces, the Cape of the Caller for the cape, read
     //   from the game 2026-11-29). Magic Supremacy's other resistances are gone (its vestments were slightly resistant to
     //   fire, its cape to pickaxes)
-    // - the parasol's durability and max level (Parasol...), which started as Northern Vengeance's, the game's North staff
     // - the set bonus, our own (LightcallerSetBonus), with the bundle's icon and aura: eitr regen, less from every heal,
     //   and its tooltip, in the user's order. The parasol's Stored Light needs the whole set too (ParasolChannel)
-    // - the set's aura (aura_lightcaller_set_DO, friends only: PrefabItemFixes.FriendlyAura): how much it heals, how
-    //   often and how far. Not its wearer: the game's aura skips what it's attached to (Aoe.m_hitParent)
+    // - the set's aura (aura_lightcaller_set_DO, friends only: FriendlyAura): how much it heals, how often and how far.
+    //   Not its wearer: the game's aura skips what it's attached to (Aoe.m_hitParent)
+    // The parasol's durability and levels, here until 2026-11-30, are in Weapons\SpringbloomParasol\ParasolLevels
     [HarmonyPatch]
     internal static class LightcallerArmor
     {
         // Each piece's stats, by its name here. Armor and durability rise by their per-level amount for each level above
         // 1: the first upgrade is level 2. MaxLevel is the Galdr Table's last; past it, the Forge of Potential refines with
-        // a Bloodgold idol each time, with no end (PrefabItems.ArmorIdol, WeaponIdol for the parasol). The higher MaxLevel,
-        // the lower the Galdr Table level it's crafted at, as each upgrade asks one more, and the table stops at its top
-        // level, 5 (PrefabItems.StationFor: max level 4 is crafted at table level 2, 5 at 1).
+        // a Bloodgold idol each time, with no end (Ms317Items.ArmorIdol). The higher MaxLevel, the lower the Galdr Table
+        // level it's crafted at, as each upgrade asks one more, and the table stops at its top level, 5
+        // (Ms317Items.StationFor: max level 4 is crafted at table level 2, 5 at 1).
         // Eitr regen and movement are fractions: 0.2 is +20%. The game adds the pieces' eitr regen to the set bonus's
         // (+100% and +100%: three times the base regen). Movement counts for walking; running gets one and a half times
         // it (Player.GetRunSpeedFactor), and jumps and dodges cost that much less stamina
@@ -70,10 +72,78 @@ namespace NhxMagicWeapons.Armor
             },
         };
 
-        // The Springbloom Parasol's durability, as the pieces', and its max level (the same rule for the table level)
-        private const float ParasolDurability = 400f;
-        private const float ParasolDurabilityPerLevel = 50f;
-        private const int ParasolMaxLevel = 4;
+        // The pieces: Magic Supremacy's prefab, the item made from it here (its name, and its localization key's last
+        // part, $item_nhx_...; the names are Magic Supremacy's English ones), and its recipe (Ms317Items.AddItem). A North
+        // set (Mistlands in Magic Supremacy), its armor and durability first the Protector's pieces' (the user, 2026-11-29:
+        // "on par with the Protector armor set that drops in the North in terms of armor and durability"), and the Cape of
+        // the Caller's for the cape, the Protector having none. Of the North's materials (the user's list, 2026-11-29; the
+        // amounts are first guesses): Moose Hide the body of each piece, Seal Pelt (SealHide) the warm lining, Moose Sinew
+        // the thread, Bloodgold (Gold) the gold trim, Frostcore the magic core, Liquid Frost (FrozenFuel) hardening each
+        // upgrade, as the game's North casts are "hardened with frost"
+        private struct SetPiece
+        {
+            internal string Prefab, Name, Key;
+            internal RequirementConfig[] Requirements;
+        }
+
+        private static readonly SetPiece[] Recipes =
+        {
+            new SetPiece
+            {
+                Prefab = "ArmorLightcallerHelmet_DO", Name = "NhxLightcallerHood", Key = "lightcaller_hood",
+                Requirements = new[]
+                {
+                    new RequirementConfig("MooseHide", 8, 0),
+                    new RequirementConfig("SealHide", 4, 0),
+                    new RequirementConfig("Gold", 6, 2),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
+                    new RequirementConfig(Ms317Items.ArmorIdol, 1, 0, false),
+                },
+            },
+            new SetPiece
+            {
+                Prefab = "ArmorLightcallerChest_DO", Name = "NhxLightcallerVestments", Key = "lightcaller_vestments",
+                Requirements = new[]
+                {
+                    new RequirementConfig("MooseHide", 12, 0),
+                    new RequirementConfig("SealHide", 6, 0),
+                    new RequirementConfig("MooseSinew", 8, 0),
+                    new RequirementConfig("Gold", 10, 3),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
+                    new RequirementConfig(Ms317Items.ArmorIdol, 1, 0, false),
+                },
+            },
+            new SetPiece
+            {
+                Prefab = "ArmorLightcallerLegs_DO", Name = "NhxLightcallerLegwraps", Key = "lightcaller_legwraps",
+                Requirements = new[]
+                {
+                    new RequirementConfig("MooseHide", 10, 0),
+                    new RequirementConfig("MooseSinew", 6, 0),
+                    new RequirementConfig("Gold", 8, 2),
+                    new RequirementConfig("FrostCore", 1, 0),
+                    new RequirementConfig("FrozenFuel", 0, 2),
+                    new RequirementConfig(Ms317Items.ArmorIdol, 1, 0, false),
+                },
+            },
+            new SetPiece
+            {
+                Prefab = "ArmorLightcallerCape_DO", Name = CapeName, Key = "lightcaller_cape",
+                Requirements = new[]
+                {
+                    new RequirementConfig("SealHide", 8, 0),
+                    new RequirementConfig("MooseSinew", 6, 0),
+                    new RequirementConfig("FrostCore", 2, 0),
+                    new RequirementConfig("FrozenFuel", 4, 2),
+                    new RequirementConfig(Ms317Items.ArmorIdol, 1, 0, false),
+                },
+            },
+        };
+
+        // The cape, whose cloth glows less, and more with the parasol (LightcallerCapeGlow)
+        private const string CapeName = "NhxLightcallerCape";
 
         // The set bonus, while all four are worn: eitr regen (2 is +100%), and what's left of every heal the wearer gets
         // (0.8 is -20%): food regen, meads, sigils, Radiance, the aura of another Lightcaller, other players' heals. Its
@@ -85,7 +155,8 @@ namespace NhxMagicWeapons.Armor
 
         // The aura: each ally within AuraRadius m gets AuraHeal health every AuraInterval s (the user's pick, 2026-11-29:
         // 10 every 3 s, then 15; Magic Supremacy's, without its code, was 2 every 1.5 s) and within 12 m (the user, the
-        // same day; 8 m in Magic Supremacy)
+        // same day; 8 m in Magic Supremacy). Its prefab, the set bonus's start effect, and the status effect it gives
+        private const string AuraPrefab = "aura_lightcaller_set_DO";
         private const string AuraEffect = "SE_LightcallerAura_DO";
         private const float AuraHeal = 15f;
         private const float AuraInterval = 3f;
@@ -104,9 +175,51 @@ namespace NhxMagicWeapons.Armor
             return new HitData.DamageModPair { m_type = type, m_modifier = modifier };
         }
 
-        // On each piece as PrefabItems makes it, before it registers the set bonus: its stats, and the set's bonus in place
-        // of Magic Supremacy's, whose icon and aura it takes
-        internal static void Apply(string name, ItemDrop.ItemData.SharedData shared)
+        // The set's aura fixed, on its prefab, before Ms317Items.Add registers the bundle's prefabs: it heals friends only
+        // (FriendlyAura), as much, as often and as far as above (TuneAura)
+        internal static void FixAura()
+        {
+            GameObject aura = Plugin.Assets317.LoadAsset<GameObject>(AuraPrefab);
+            if (!aura)
+            {
+                Plugin.Log.LogWarning($"{AuraPrefab} isn't in the asset bundle: the Lightcaller set has no aura.");
+                return;
+            }
+            aura.AddComponent<FriendlyAura>();
+            TuneAura(aura);
+        }
+
+        // The set, after Ms317Items.Add: the status effect its aura asks for by name, then each piece
+        internal static void Add()
+        {
+            Ms317Items.AddNamedEffect(AuraEffect, "lightcaller_aura");
+            bool bonusAdded = false;
+            foreach (SetPiece piece in Recipes)
+            {
+                ItemDrop.ItemData.SharedData shared = Ms317Items.AddItem(piece.Prefab, piece.Name, piece.Key, piece.Requirements, (prefab, data) =>
+                {
+                    Apply(piece.Name, data);
+                    // The set bonus is the same object for the four pieces: registered once, with the first
+                    if (!bonusAdded && data.m_setStatusEffect)
+                    {
+                        Ms317Items.AddStatusEffect(data.m_setStatusEffect, "lightcaller");
+                        bonusAdded = true;
+                    }
+                    if (piece.Name == CapeName)
+                    {
+                        LightcallerCapeGlow.Add(prefab);
+                    }
+                });
+                if (shared != null)
+                {
+                    TankLog.Stats(piece.Name, shared, Ms317Items.StationFor(shared.m_maxQuality));
+                }
+            }
+        }
+
+        // On each piece as it's made, before the set bonus is registered: its stats, and the set's bonus in place of Magic
+        // Supremacy's, whose icon and aura it takes
+        private static void Apply(string name, ItemDrop.ItemData.SharedData shared)
         {
             if (Stats.TryGetValue(name, out PieceStats stats))
             {
@@ -124,30 +237,6 @@ namespace NhxMagicWeapons.Armor
                 Plugin.Log.LogWarning($"No Lightcaller stats for {name}: it keeps Magic Supremacy's.");
             }
             shared.m_setStatusEffect = SetBonus(shared.m_setStatusEffect);
-        }
-
-        // On the parasol as PrefabItems makes it, after ParasolChannel has given it its attacks
-        internal static void ApplyParasol(ItemDrop.ItemData.SharedData shared)
-        {
-            shared.m_maxDurability = ParasolDurability;
-            shared.m_durabilityPerLevel = ParasolDurabilityPerLevel;
-            shared.m_maxQuality = ParasolMaxLevel;
-            // No stat lines in its tooltip but the tendrils' eitr, its durability, weight and level (the user,
-            // 2026-11-29: "zero them and keep the eitr line"): the game shows each only above a threshold
-            // (ItemDrop.ItemData.GetTooltip), and none of these does anything with the set on. The tendrils deal their own
-            // damage and nudge (ParasolTendrils), and block is the channel (ParasolChannel). Without the set, its block
-            // blocks nothing, as nothing else of it works
-            shared.m_damages = new HitData.DamageTypes();
-            shared.m_damagesPerLevel = new HitData.DamageTypes();
-            shared.m_blockPower = 0f;
-            shared.m_blockPowerPerLevel = 0f;
-            shared.m_deflectionForce = 0f;
-            shared.m_deflectionForcePerLevel = 0f;
-            shared.m_timedBlockBonus = 0f;
-            shared.m_perfectBlockAdrenaline = 0f;
-            shared.m_attackForce = 0f;
-            shared.m_backstabBonus = 0f;
-            shared.m_projectileToolTip = false;
         }
 
         private static LightcallerSetBonus SetBonus(StatusEffect theirs)
@@ -169,10 +258,10 @@ namespace NhxMagicWeapons.Armor
             return s_setBonus;
         }
 
-        // On the aura's prefab and the status effect it gives, before anything copies them (PrefabItems.AddFixes). The
-        // effect lasts 1 s and heals once as it starts (or starts again), so each of the aura's hits heals once. Its heal
-        // every second never happened (it asks for more than full health) and is off
-        internal static void TuneAura(GameObject aura)
+        // On the aura's prefab and the status effect it gives, before anything copies them (FixAura). The effect lasts
+        // 1 s and heals once as it starts (or starts again), so each of the aura's hits heals once. Its heal every second
+        // never happened (it asks for more than full health) and is off
+        private static void TuneAura(GameObject aura)
         {
             Aoe aoe = aura.GetComponent<Aoe>();
             if (aoe)

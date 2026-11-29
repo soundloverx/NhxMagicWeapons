@@ -1,8 +1,8 @@
-using NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects;
+using NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
 {
     // The staff's fire beam. Like the Staff of Storms' bolt, it hits the first thing in line at once, up to its range, and
     // every game draws it from the caster's staff to that point for a moment: a main beam, with thin strands weaving

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace NhxMagicWeapons.Staves.WrathOfMuspelheim.Effects
+namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim.Effects
 {
     // Flames and embers put one by one where the code wants them (the Firecaller's Regalia's wings, sigil and comet):
     // copies of Magic Supremacy's particle systems that emit nothing by themselves, in world space, so what's out stays
