@@ -188,12 +188,14 @@
     <Compile Include="Weapons\SpringbloomParasol\ParasolBurn.cs" />
     <Compile Include="Weapons\SpringbloomParasol\ParasolChannel.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Effects\ParasolFlash.cs" />
+    <Compile Include="Weapons\SpringbloomParasol\Effects\PetalStepLook.cs" />
     <Compile Include="Weapons\SpringbloomParasol\ParasolLevels.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Parasol.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Effects\ParasolLook.cs" />
     <Compile Include="Weapons\SpringbloomParasol\ParasolShield.cs" />
     <Compile Include="Weapons\SpringbloomParasol\ParasolSigils.cs" />
     <Compile Include="Weapons\SpringbloomParasol\ParasolTendrils.cs" />
+    <Compile Include="Weapons\SpringbloomParasol\PetalStep.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Effects\ParasolWhips.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Effects\SearingIndicator.cs" />
     <Compile Include="Weapons\SpringbloomParasol\Effects\StoredLightBar.cs" />

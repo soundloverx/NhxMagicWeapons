@@ -86,14 +86,15 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
         // Lightcaller set, as the user wrote them for its description, which has none now (the user, 2026-11-30: "That
         // part has to go away and be replaced with our own tooltip describing the petal vortex, petal whip and light
         // sigils", then "the descriptions are too detailed. You can use the ones we already included [...] And we can just
-        // keep these and remove the ones at the top of the tooltip"). Their names and texts are in
+        // keep these and remove the ones at the top of the tooltip"), then Petal Step's (PetalStep, 2026-11-30), in the same
+        // style. Their names and texts are in
         // Localizations\English.json (item_nhx_springbloomparasol_...), shown as "name - text", the name in orange
         [HarmonyPostfix, HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetStatusEffectTooltip))]
         private static void ShowAbilities(ItemDrop.ItemData __instance, ref string __result)
         {
             if (IsParasol(__instance))
             {
-                __result = Ability("vortex") + "\n" + Ability("whip") + "\n" + Ability("sigils");
+                __result = Ability("vortex") + "\n" + Ability("whip") + "\n" + Ability("sigils") + "\n" + Ability("step");
             }
         }
 

@@ -158,9 +158,10 @@ namespace NhxMagicWeapons.Weapons.StaffOfStorms
         private const int StormFirstBolts = 3;
         private const int StormLevelsPerBolt = 3;
         private const int StormMaxBolts = 7;
-        // Lightning Step, a dodge with the staff in hand: 12 m (the user's), for 20 eitr instead of the roll's stamina (as
-        // Magic Supremacy's Stormcaller air dash), the enemies within 1.5 m of the way taking half the bolt's hit
-        private const float StepDistance = 12f;
+        // Lightning Step, a dodge with the staff in hand: 8 m (the user's: 12 at first, 8 since 2026-11-30), for 20 eitr
+        // instead of the roll's stamina (as Magic Supremacy's Stormcaller air dash), the enemies within 1.5 m of the way
+        // taking half the bolt's hit
+        private const float StepDistance = 8f;
         private const float StepEitr = 20f;
         private const float StepDamage = 0.5f;
         private const float StepWidth = 1.5f;

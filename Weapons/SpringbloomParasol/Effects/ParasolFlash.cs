@@ -19,6 +19,8 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
     // red 'shield' in front of my character at all times" (the user, 2026-11-28). Stop takes off any copy now, by name.
     // The user's picks (2026-11-28, tried in the game with a console command since removed: "I landed on
     // nhx_parasolflash 4 0.4 0.0003")
+    // Petal Step's glow as the player appears (PetalStepLook) is another one, in the parasol's white and gold: its own
+    // name, colour, brightness and time
     internal class ParasolFlash
     {
         // Where the glow comes from: the blood variants' glow material (the Berzerkr axe's, made for a skinned mesh)
@@ -38,6 +40,11 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
         private static bool s_looked;
 
         private readonly Character m_character;
+        // Its material's name (what Stop takes off), its colour instead of the glow's own, how bright and how long
+        private readonly string m_name;
+        private readonly Color? m_tint;
+        internal float m_brightness = Brightness;
+        internal float m_fadeTime = FadeTime;
         // This player's copy of the glow, faded by itself, and the renderers it's on
         private Material m_material;
         private Color m_color;
@@ -45,9 +52,15 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
         // Since the last hit, or below 0 when not flashing
         private float m_age = -1f;
 
-        internal ParasolFlash(Character character)
+        internal ParasolFlash(Character character) : this(character, FlashName, null)
+        {
+        }
+
+        internal ParasolFlash(Character character, string name, Color? tint)
         {
             m_character = character;
+            m_name = name;
+            m_tint = tint;
         }
 
         // A hit: from full again, on the armor the player shows now
@@ -72,7 +85,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
                 return;
             }
             m_age += dt;
-            if (m_age >= FadeTime)
+            if (m_age >= m_fadeTime)
             {
                 Stop();
                 return;
@@ -93,7 +106,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
                 List<Material> kept = new List<Material>(materials.Length);
                 foreach (Material material in materials)
                 {
-                    if (!material || !material.name.StartsWith(FlashName))
+                    if (!material || !material.name.StartsWith(m_name))
                     {
                         kept.Add(material);
                     }
@@ -121,8 +134,8 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
 
         private void Show()
         {
-            float left = 1f - Mathf.Clamp01(m_age / FadeTime);
-            Color color = m_color * (Brightness * left);
+            float left = 1f - Mathf.Clamp01(m_age / Mathf.Max(0.01f, m_fadeTime));
+            Color color = m_color * (m_brightness * left);
             color.a = m_color.a * left;
             m_material.SetColor(s_colorId, color);
         }
@@ -131,9 +144,15 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
         {
             if (!m_material)
             {
-                m_material = new Material(s_template) { name = FlashName };
+                m_material = new Material(s_template) { name = m_name };
                 m_material.SetFloat(s_pushId, Push);
                 m_color = s_template.GetColor(s_colorId);
+                if (m_tint.HasValue)
+                {
+                    float alpha = m_color.a;
+                    m_color = m_tint.Value;
+                    m_color.a = alpha;
+                }
             }
             m_renderers.Clear();
             VisEquipment equipment = m_character is Humanoid humanoid ? humanoid.m_visEquipment : null;

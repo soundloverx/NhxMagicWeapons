@@ -713,5 +713,13 @@ namespace NhxMagicWeapons.Bosses
             }
             Plugin.Log.LogInfo($"The twins' voices: {s_clips.Count} ({string.Join(", ", s_clips.Keys)}).");
         }
+
+        // A sound of the project's Sounds\ by its file name (lower case, without its extension), once loaded, or null. The
+        // folder holds more than the twins' voices since 2026-11-30: the parasol's whip (Weapons\SpringbloomParasol\
+        // Effects\ParasolWhips, WhipSound)
+        internal static AudioClip Clip(string name)
+        {
+            return s_clips.TryGetValue(name, out AudioClip clip) ? clip : null;
+        }
     }
 }

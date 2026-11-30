@@ -30,6 +30,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
     //   and how much of it healed nothing (overheal: past full health, or all of it while channelling, "blocked")
     // - lash (the tendrils' cast: the light it spent, its segments, the enemies it reached and each tendril's damage),
     //   tendril (a tendril landing on an enemy, as reflect: only on the game that runs that enemy)
+    // - step (Petal Step, the parasol's dodge: how far it went, its stamina as amount, the enemies it taunted)
     // - channel_start, channel_end (why: released, dodge, out of eitr, out of eitr on a hit, staggered, death), cast (the
     //   sigils), kill (an enemy that fought the player dies), death
     // - fight: a summary once nothing has happened for FightGap seconds, or at death: totals for the fight, healing by
@@ -624,7 +625,36 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
             }
         }
 
-        // The fight going on, or a new one: a hit, a reflection, a burn tick or a lash
+        // The parasol's dodge (PetalStep), as it goes: how far, the stamina it took (amount), and the enemies it taunted
+        // where it landed. One that taunts starts a fight, as a lash does
+        internal static void Step(Player player, float distance, float stamina, List<Character> taunted)
+        {
+            if (!On || !Watched(player))
+            {
+                return;
+            }
+            StringBuilder names = new StringBuilder();
+            foreach (Character target in taunted)
+            {
+                names.Append(names.Length > 0 ? "|" : "").Append(target ? Utils.GetPrefabName(target.gameObject) : "?");
+            }
+            Write(new Row("step")
+            {
+                m_enemy = taunted.Count > 0 ? taunted[0] : null,
+                m_amount = stamina,
+                m_detail = $"distance={Num(distance)};taunted={taunted.Count};names={names}",
+            });
+            if (taunted.Count > 0)
+            {
+                Fight fight = Combat();
+                foreach (Character target in taunted)
+                {
+                    EnemyTally(fight, target);
+                }
+            }
+        }
+
+        // The fight going on, or a new one: a hit, a reflection, a burn tick, a lash or a step's taunt
         private static Fight Combat()
         {
             if (s_fight == null)

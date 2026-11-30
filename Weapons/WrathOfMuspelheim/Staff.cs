@@ -143,9 +143,10 @@ namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
         private const float SightGrace = 0.5f;
         // The comet, a showpiece being tried for the Firecaller's Regalia (CometDash; the user, 2026-11-13: "I want to try
         // all 3 of them on"): a dodge with the staff in hand, as Lightning Step and with its numbers until the user says
-        // otherwise (12 m, 20 eitr, half the beam's hit to the enemies within 1.5 m of the way). Its streak shows half a
-        // second, its burst is the blast's effect 2.5 m around (a level 11 blast's size), and the way burns for 3 s
-        private const float CometDistance = 12f;
+        // otherwise (8 m since 2026-11-30, 12 before, as Lightning Step; 20 eitr, half the beam's hit to the enemies within
+        // 1.5 m of the way). Its streak shows half a second, its burst is the blast's effect 2.5 m around (a level 11
+        // blast's size), and the way burns for 3 s
+        private const float CometDistance = 8f;
         private const float CometEitr = 20f;
         private const float CometDamage = 0.5f;
         private const float CometWidth = 1.5f;

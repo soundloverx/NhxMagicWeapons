@@ -130,6 +130,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
         // Where a tendril lands on an enemy, every game shows the sigils' flash (a copy each game makes on its own)
         private const string HitFlashSource = "fx_lightcaller_staff_sigil_hit_DO";
         private const string HitFlashName = "NhxParasolLashHit";
+        private const string HitFlashShockwave = "shockwave";
         internal static GameObject HitFlash;
         private static readonly List<Character> s_nearby = new List<Character>();
         private static readonly List<Character> s_targets = new List<Character>();
@@ -194,9 +195,23 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
             GameObject flash = PrefabManager.Instance.CreateClonedPrefab(HitFlashName, source);
             Object.DestroyImmediate(flash.GetComponent<ZSyncTransform>());
             Object.DestroyImmediate(flash.GetComponent<ZNetView>());
+            // Without its shockwave (a mesh of light growing to 9 m over half a second; the user, 2026-11-30, after Petal
+            // Step's flash lost it: "I like the look without the shockwave, let's remove it from the whip as well"): its
+            // rising sparkles and sound stay
+            Transform shockwave = flash.transform.Find(HitFlashShockwave);
+            if (shockwave)
+            {
+                Object.DestroyImmediate(shockwave.gameObject);
+            }
+            else
+            {
+                Plugin.Log.LogWarning($"{HitFlashSource} has no {HitFlashShockwave} as expected: the parasol's tendrils land with it.");
+            }
+            // Its sound through the game's mixer, as Magic Supremacy's own (so the game's volume settings reach it)
+            AudioRouting.Add(flash);
             // Without its point light (20 m, fading over 2.5 s; the user, 2026-11-29: "it has a light attached to it and I
-            // want that removed because it doesn't look good most of the time"): its sparks, ring and sound stay. The
-            // sigils' own flash keeps its light (ParasolSigils)
+            // want that removed because it doesn't look good most of the time"). The sigils' own flash keeps its light
+            // (ParasolSigils)
             foreach (Light light in flash.GetComponentsInChildren<Light>(true))
             {
                 if (light.transform != flash.transform)
@@ -314,7 +329,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
                 s_strikes.RemoveAt(i);
                 if (strike.m_target && !strike.m_target.IsDead() && !player.IsDead())
                 {
-                    Hit(player, strike.m_target, strike.m_segments, strike.m_damage, strike.m_nudge, strike.m_burnCap);
+                    Hit(player, strike.m_target, strike.m_segments, strike.m_damage, strike.m_nudge, strike.m_burnCap, Mark);
                 }
                 else if (strike.m_object && !player.IsDead())
                 {
@@ -548,7 +563,15 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
             }
         }
 
-        private static void Hit(Player player, Character target, int segments, float damage, float nudge, int burnCap)
+        // A taunt without the tendril (Petal Step, where the player lands): a tap's hold on the enemy, for TauntTime, with no
+        // damage, nudge, slow or burn. A hit without damage still gives its status effect, and the game shows nothing of
+        // it: no number, no hit effect (Character.RPC_Damage adds the effect before ApplyDamage, which stops at no damage)
+        internal static void Taunt(Player player, Character target)
+        {
+            Hit(player, target, 0, 0f, 0f, 0, PetalStep.Mark);
+        }
+
+        private static void Hit(Player player, Character target, int segments, float damage, float nudge, int burnCap, float mark)
         {
             Vector3 back = player.transform.position - target.transform.position;
             back.y = 0f;
@@ -565,7 +588,7 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol
             hit.m_blockable = false;
             hit.m_dodgeable = false;
             hit.m_ranged = true;
-            hit.m_skillRaiseAmount = Mark;
+            hit.m_skillRaiseAmount = mark;
             hit.m_statusEffectHash = LashedHash;
             // Its segments, and the parasol's burn cap, for the game running the enemy (SE_NhxLashed.SetLevel): nothing
             // else reads a hit's levels (Character.RPC_Damage gives them to its status effect)

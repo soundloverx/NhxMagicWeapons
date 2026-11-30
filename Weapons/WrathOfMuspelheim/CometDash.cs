@@ -22,7 +22,7 @@ namespace NhxMagicWeapons.Weapons.WrathOfMuspelheim
         internal static int s_status;
         internal static GameObject s_comet;
         internal static GameObject[] s_leaveEffects = new GameObject[0];
-        internal static float s_distance = 12f;
+        internal static float s_distance = 8f;
         internal static float s_eitr = 20f;
         internal static float s_damage = 0.5f;
         internal static float s_width = 1.5f;

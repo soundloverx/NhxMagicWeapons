@@ -91,6 +91,71 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
         }
     }
 
+    // The cast's sound (the user, 2026-11-30: "can the whip play the sound "parasol-whip.ogg" when it's being cast?"; the
+    // file is theirs, in the project's Sounds\, which the DLL carries and Bosses\Audio\TwinsVoices loads): once a cast, on
+    // every game, where the parasol's tip is as the whips leave it. It sounds like the tendrils' hit flash (its sound's
+    // distances and the game's mixer group, so the game's volume settings reach it), a little higher or lower each time,
+    // as the game's own sounds
+    internal static class WhipSound
+    {
+        private const string ClipName = "parasol-whip";
+        private const float Volume = 1f;
+        private const float PitchSpread = 0.05f;
+        // Without the flash's sound to copy: heard this far, full up to MinDistance
+        private const float MinDistance = 2f;
+        private const float MaxDistance = 40f;
+
+        private static AudioSource s_template;
+        private static bool s_looked;
+
+        internal static void Play(Vector3 at)
+        {
+            AudioClip clip = Bosses.TwinsVoices.Clip(ClipName);
+            if (!clip)
+            {
+                return;
+            }
+            GameObject go = new GameObject("NhxWhipSound");
+            go.transform.position = at;
+            AudioSource source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = MinDistance;
+            source.maxDistance = MaxDistance;
+            AudioSource template = Template();
+            if (template)
+            {
+                source.outputAudioMixerGroup = template.outputAudioMixerGroup;
+                source.rolloffMode = template.rolloffMode;
+                source.minDistance = template.minDistance;
+                source.maxDistance = template.maxDistance;
+                source.spread = template.spread;
+                if (template.rolloffMode == AudioRolloffMode.Custom)
+                {
+                    source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, template.GetCustomCurve(AudioSourceCurveType.CustomRolloff));
+                }
+            }
+            source.clip = clip;
+            source.volume = Volume;
+            source.pitch = Random.Range(1f - PitchSpread, 1f + PitchSpread);
+            source.Play();
+            Object.Destroy(go, clip.length / source.pitch + 0.1f);
+        }
+
+        // The tendrils' hit flash's sound (its prefab, routed to the game's mixer by AudioRouting)
+        private static AudioSource Template()
+        {
+            if (!s_looked && ParasolTendrils.HitFlash)
+            {
+                s_looked = true;
+                s_template = ParasolTendrils.HitFlash.GetComponentInChildren<AudioSource>(true);
+            }
+            return s_template;
+        }
+    }
+
     // A player's tendrils, on every game: a whip for each, from what the caster's game put in the player's ZDO
     internal class ParasolLashWhips : MonoBehaviour
     {
@@ -125,6 +190,8 @@ namespace NhxMagicWeapons.Weapons.SpringbloomParasol.Effects
             bool hit = zdo.GetBool(ParasolTendrils.LashHitKey);
             int segments = zdo.GetInt(ParasolTendrils.LashSegmentsKey);
             Vector3 from = Origin();
+            // One for the cast, however many whips
+            WhipSound.Play(from);
             // Each one bows to its own side, alternating, so that several fan out
             float first = Random.value < 0.5f ? 1f : -1f;
             for (int i = 0; i < count; i++)

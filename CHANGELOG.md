@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.1.0
+- Added Petal Step: with the Lightcaller set and the Springbloom Parasol
+- The Stormcaller's Lightning Step and the Firecaller's comet go 8 m instead of 12
+
 ## v3.0.0
 - Added the Lightcaller set and the Springbloom Parasol weapon for a mage tank build in the Deep North
 

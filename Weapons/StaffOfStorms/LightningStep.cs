@@ -5,7 +5,8 @@ using UnityEngine;
 namespace NhxMagicWeapons.Weapons.StaffOfStorms
 {
     // Lightning Step: with the whole Stormcaller's Raiment on and the Staff of Storms in hand, a dodge is a blink instead
-    // (the user's pick, 2026-11-10: "blink for 12m, avoiding getting stuck in terrain or objects"): the player turns into
+    // (the user's pick, 2026-11-10: "blink for 12m, avoiding getting stuck in terrain or objects"; 8 m since 2026-11-30,
+    // set by the staff, as the comet's): the player turns into
     // lightning and is s_distance farther along the dodge's direction at once, for eitr instead of the roll's stamina.
     // The way is walked in short steps along the ground: up or down no more than a step allows, never through anything
     // solid (checked at knee and chest height), never into water too deep to wade, with room to stand; it stops at the
@@ -21,7 +22,7 @@ namespace NhxMagicWeapons.Weapons.StaffOfStorms
         internal static GameObject s_bolt;
         internal static GameObject[] s_leaveEffects = new GameObject[0];
         internal static GameObject[] s_landEffects = new GameObject[0];
-        internal static float s_distance = 12f;
+        internal static float s_distance = 8f;
         internal static float s_eitr = 20f;
         internal static float s_damage = 0.5f;
         internal static float s_width = 1.5f;
